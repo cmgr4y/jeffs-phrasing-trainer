@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeff's Phrasing Trainer</title>
+<meta name="claude:search" content="A clickable mockup of a stenography trainer for Jeff's phrasing system, used with Plover or Javelin. Paste or type text and every phrase the system covers is outlined by part (starter, pronoun, aux verb, not, structure, verb), with a color-coded steno keyboard showing the stroke. Includes guided lessons, a custom drill builder, a missed-phrase review list and a stroke lookup, in a dark app layout with a collapsible sidebar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#121419;--pn:#1a1d24;--pn2:#22262e;--ln:#2e333d;--ink:#eceef3;--mu:#a3aab6;--ac:#3dd6b0;--bad:#ff6474;
+--c-starter:#3dd6b0;--c-pronoun:#ff9d5c;--c-aux:#f4cf4a;--c-not:#b48cff;--c-structure:#ff6b8a;--c-verb:#66a8ff;--c-none:#5b6270}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.app{display:flex;min-height:100%}
+.side{position:sticky;top:0;height:100vh;height:100dvh;width:240px;flex:none;background:#0d0f13;border-right:1px solid var(--ln);display:flex;flex-direction:column;gap:4px;padding:12px;transition:width .18s ease;overflow:hidden}
+.app.col .side{width:70px}
+.app.col .lbl{display:none}
+.brand{display:flex;align-items:center;gap:8px;min-height:52px;margin-bottom:14px}
+.brand .lbl{font-size:14px;line-height:1.2;color:var(--mu);white-space:nowrap}
+.brand .lbl b{display:block;color:var(--ink);font-size:17px;font-weight:700}
+.ib{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:10px;background:none;border:0;color:var(--mu);cursor:pointer}
+.ib:hover{background:var(--pn);color:var(--ink)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nav{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:10px;color:var(--mu);text-decoration:none;font-weight:500;white-space:nowrap}
+.nav:hover{background:var(--pn);color:var(--ink)}
+.nav[aria-current=page]{background:var(--pn2);color:var(--ink)}
+.nav[aria-current=page] svg{color:var(--ac)}
+.nav .n{margin-left:auto;font-size:13px;background:var(--ln);border-radius:20px;padding:0 8px;line-height:22px}
+.side .foot{margin-top:auto;font-size:13px;color:var(--mu);padding:12px;white-space:nowrap}
+main{flex:1;min-width:0;padding:clamp(16px,3vw,40px) clamp(16px,3vw,40px) 64px}
+.view{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.view[hidden]{display:none}
+h1{font-size:clamp(28px,3.2vw,40px);line-height:1.05;margin:0;letter-spacing:-.02em}
+h2{font-size:20px;line-height:1.2;margin:0 0 12px}
+h3{font-size:16px;margin:0 0 8px}
+p{margin:0}
+.mu{color:var(--mu)}
+.crumb{color:var(--mu);margin:0 0 6px;font-size:14px}
+.vh{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:clamp(16px,2vw,24px)}
+.b{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ln);background:var(--pn2);color:var(--ink);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.b:hover{border-color:#454b57}
+.b.pri{background:var(--ac);color:#062a20;border-color:transparent}
+.b.pri:hover{filter:brightness(1.08)}
+.b.ghost{background:none}
+.seg{display:inline-flex;background:var(--pn2);border:1px solid var(--ln);border-radius:12px;padding:3px}
+.seg button{min-height:38px;border:0;background:none;color:var(--mu);padding:0 14px;border-radius:9px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:#343a46;color:var(--ink)}
+/* text window */
+.tw{font-size:clamp(18px,1.7vw,21px);line-height:2.35;white-space:pre-wrap;overflow-wrap:break-word;max-height:300px;overflow-y:auto;padding:2px 6px 2px 0}
+.tw.drill{word-spacing:.35em}
+.w{padding:2px 1px;border-radius:7px;border:1.5px solid transparent;transition:opacity .25s}
+.w.cat{padding:2px 5px;border-color:var(--c);color:color-mix(in srgb,var(--c) 45%,#fff)}
+.ph{border-radius:10px;padding:5px 2px;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone;word-spacing:0}
+.ph:hover{background:rgb(255 255 255/.05)}
+.ph.cur{background:color-mix(in srgb,var(--ac) 13%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--ac) 45%,transparent)}
+.ph.insp{box-shadow:0 0 0 2px var(--ink)}
+.w.done{opacity:.3}
+.w.bad{opacity:1;text-decoration:line-through 2px var(--bad);background:rgb(255 100 116/.14)}
+.w.now:not(.cat){background:rgb(255 255 255/.08);border-bottom-color:var(--ink)}
+.w.now.badcur{border-color:var(--bad)!important;background:rgb(255 100 116/.14)}
+.twfoot{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid var(--ln)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mu)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:4px;border:2px solid var(--c)}
+.ix{font-size:13px;color:var(--mu)}
+textarea{width:100%;min-height:220px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:14px;font-size:17px;line-height:1.6;resize:vertical}
+/* typing */
+.typ{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.typ label{grid-column:1/-1;font-weight:600}
+.typ label small{font-weight:400;color:var(--mu);margin-left:6px}
+#inp,.inp{min-height:52px;width:100%;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:0 16px;font-size:18px}
+#inp:focus,.inp:focus{border-color:var(--ac);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:14px;align-items:center}
+.stat b{font-size:22px;font-variant-numeric:tabular-nums;display:block;line-height:1.1}
+.stat span{font-size:13px;color:var(--mu)}
+.bar{flex:1 1 160px;height:8px;border-radius:8px;background:var(--pn2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .2s}
+/* keyboard card */
+.kbc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px;align-items:center;container-type:inline-size}
+@media(max-width:900px){.kbc{grid-template-columns:minmax(0,1fr)}}
+.kbwrap{container-type:inline-size;min-width:0}
+.phw{display:flex;flex-wrap:wrap;gap:6px;font-size:22px;font-weight:600;line-height:1.3;margin-bottom:12px}
+.phw .w{padding:3px 8px}
+.strk{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:clamp(24px,3vw,32px);font-weight:600;letter-spacing:.04em;line-height:1.2;overflow-wrap:anywhere}
+.strk .s{color:color-mix(in srgb,var(--c) 70%,#fff)}
+.alts{margin-top:8px;font-size:14px;color:var(--mu)}
+.alts code{font-family:"IBM Plex Mono",monospace;color:var(--ink)}
+.cap{margin-top:12px;color:var(--mu);font-size:15px}
+.cap .b{margin-top:10px}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.parts span{font-size:13px;padding:3px 9px;border-radius:20px;background:color-mix(in srgb,var(--c) 16%,transparent);color:color-mix(in srgb,var(--c) 55%,#fff)}
+.c-starter{--c:var(--c-starter)}.c-pronoun{--c:var(--c-pronoun)}.c-aux{--c:var(--c-aux)}.c-not{--c:var(--c-not)}.c-structure{--c:var(--c-structure)}.c-verb{--c:var(--c-verb)}.c-none{--c:var(--c-none)}
+.kb{--g:clamp(3px,1.3cqw,6px);--k:min(58px,calc((100cqw - 11 * var(--g) - 20px)/11.5));display:grid;grid-template-columns:repeat(5,var(--k)) calc(var(--k)*.5) repeat(6,var(--k));grid-template-rows:var(--k) var(--k) calc(var(--k)*.28) var(--k);gap:var(--g);isolation:isolate;width:max-content;margin:0 auto;padding:14px 10px}
+.kb.sm{--k:24px;--g:3px;padding:6px 0;margin:0}
+.kb.r{grid-template-columns:repeat(5,var(--k));grid-template-rows:var(--k) var(--k);margin:0 auto}
+.kb.hid{opacity:.35;filter:saturate(.2)}
+.k{display:flex;align-items:center;justify-content:center;border-radius:calc(var(--k)*.24);font-weight:600;font-size:max(10px,calc(var(--k)*.36));background:color-mix(in srgb,var(--c) 12%,#1b1e25);color:color-mix(in srgb,var(--c) 45%,#7c8391);border:1px solid color-mix(in srgb,var(--c) 22%,transparent);z-index:1;user-select:none;line-height:1}
+.k.on{background:var(--c);color:#0d0f13;border-color:color-mix(in srgb,var(--c) 65%,#fff);z-index:3;font-weight:700}
+.sh{z-index:2;border-radius:calc(var(--k)*.24);box-shadow:0 calc(var(--k)*.14) calc(var(--k)*.42) calc(var(--k)*.03) color-mix(in srgb,var(--c) 60%,transparent);pointer-events:none}
+.kb.sm .sh{box-shadow:0 2px 7px color-mix(in srgb,var(--c) 55%,transparent)}
+/* done panel */
+.done{border-color:color-mix(in srgb,var(--ac) 50%,var(--ln))}
+.big{display:flex;flex-wrap:wrap;gap:16px 40px;margin:12px 0 18px}
+.big b{font-size:44px;line-height:1;display:block;font-variant-numeric:tabular-nums}
+.big span{color:var(--mu);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;gap:8px;align-items:center;padding:6px 12px;border-radius:10px;background:var(--pn2);border:1px solid var(--ln);font-size:15px}
+.chip code{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--mu)}
+/* lessons */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.les{display:flex;flex-direction:column;gap:10px}
+.les .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.les .no{font-size:13px;color:var(--mu)}
+.les .st{font-size:13px;color:var(--ac);font-weight:600}
+.les p{color:var(--mu);font-size:15px}
+.les .ex{font-size:15px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.les .ex .w{padding:0 5px}
+.les .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.les .foot code{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--mu)}
+.plan{display:flex;gap:4px;margin-top:4px}
+.plan i{flex:1;height:6px;border-radius:6px;background:var(--pn2)}
+.plan i.on{background:var(--ac)}
+/* drill builder */
+.bld{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:980px){.bld{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font-weight:600;margin-bottom:8px;display:flex;gap:10px;align-items:baseline;width:100%}
+legend small{font-weight:400;color:var(--mu);font-size:13px}
+legend .lnk{margin-left:auto;font-size:13px;background:none;border:0;color:var(--ac);cursor:pointer;padding:4px;font-weight:600}
+.tg{display:flex;flex-wrap:wrap;gap:6px}
+.tg input{position:absolute;opacity:0;pointer-events:none}
+.tg label{min-height:36px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:9px;border:1px solid var(--ln);background:var(--pn2);color:var(--mu);cursor:pointer;font-size:15px;user-select:none}
+.tg label code{font-family:"IBM Plex Mono",monospace;font-size:12px;opacity:.8}
+.tg input:checked+label{background:color-mix(in srgb,var(--c,var(--ac)) 20%,var(--pn2));border-color:var(--c,var(--ac));color:var(--ink)}
+.tg input:focus-visible+label{outline:2px solid var(--ac);outline-offset:2px}
+.mode{display:flex;gap:10px;flex-wrap:wrap}
+.prev{display:flex;flex-direction:column;gap:10px}
+.prev .row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--ln);font-size:16px}
+.prev .row:first-child{border-top:0}
+.prev code,.mrow code{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--mu);white-space:nowrap}
+.saved{display:flex;flex-direction:column;gap:6px}
+.saved .row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--ln)}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+input[type=range]{width:100%;accent-color:var(--ac);height:44px}
+/* misses */
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--ln)}
+.mrow:first-child{border-top:0}
+.mrow .why{font-size:13px;color:var(--mu)}
+.cnt{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;min-width:2ch}
+@media(max-width:640px){.mrow{grid-template-columns:minmax(0,1fr) auto}.mrow .kb{display:none}}
+.empty{text-align:center;padding:48px 16px;color:var(--mu)}
+.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+/* reference */
+.res{display:flex;flex-direction:column;max-height:420px;overflow-y:auto}
+.res button{display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid var(--ln);padding:10px 8px;cursor:pointer;min-height:44px;border-radius:0}
+.res button:first-child{border-top:0}
+.res button:hover,.res button[aria-pressed=true]{background:var(--pn2)}
+.res button>span{line-height:2.1}
+.res code{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--mu)}
+.refg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;align-items:start}
+@media(max-width:980px){.refg{grid-template-columns:minmax(0,1fr)}}
+.verbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.verbs button{background:var(--pn2);border:1px solid var(--ln);border-radius:12px;padding:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.verbs button:hover{border-color:var(--c-verb)}
+.verbs b{font-size:15px}
+.verbs small{font-size:12px;color:var(--mu)}
+/* settings */
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.colors label{display:flex;align-items:center;gap:10px;padding:6px;border-radius:10px;background:var(--pn2);border:1px solid var(--ln);cursor:pointer}
+.colors input{width:36px;height:32px;border:0;padding:0;background:none;cursor:pointer}
+.radio{display:flex;flex-direction:column;gap:4px}
+.radio label{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
+.radio input{accent-color:var(--ac);width:18px;height:18px}
+.note{font-size:13px;color:var(--mu)}
+@media(max-width:600px){.vh{align-items:flex-start}.big b{font-size:34px}.typ{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.side{width:70px}.side .lbl{display:none}.app.open .side{position:fixed;left:0;width:240px;z-index:20;box-shadow:0 0 40px rgb(0 0 0/.6)}.app.open .side .lbl{display:revert}.app.open .side .nav .n{display:inline}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Main menu">
+  <div class="brand">
+    <button class="ib" id="tog" aria-label="Collapse menu" aria-expanded="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <span class="lbl">Jeff's Phrasing<b>Trainer</b></span>
+  </div>
+  <nav id="nav" style="display:flex;flex-direction:column;gap:4px">
+    <a class="nav" href="#practice" data-v="practice" title="Practice"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span class="lbl">Practice</span></a>
+    <a class="nav" href="#lessons" data-v="lessons" title="Lessons"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span class="lbl">Lessons</span></a>
+    <a class="nav" href="#drills" data-v="drills" title="Custom drills"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="lbl">Custom drills</span></a>
+    <a class="nav" href="#missed" data-v="missed" title="Missed phrases"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span class="lbl">Missed phrases</span><span class="n lbl" id="miss-n" hidden></span></a>
+    <a class="nav" href="#reference" data-v="reference" title="Stroke lookup"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="lbl">Stroke lookup</span></a>
+    <a class="nav" href="#prefs" data-v="prefs" title="Settings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Settings</span></a>
+  </nav>
+  <div class="foot lbl">For Plover and Javelin</div>
+</aside>
+
+<main id="main">
+<!-- PRACTICE -->
+<section class="view" id="v-practice" aria-labelledby="p-title">
+  <header class="vh">
+    <div><p class="crumb" id="p-kind">Your text</p><h1 id="p-title">Practice</h1></div>
+    <div class="tools">
+      <div class="seg" aria-label="Practice source"><button id="src-text" aria-pressed="true">Your text</button><button id="src-drill" aria-pressed="false">Drill</button></div>
+      <button class="b" id="b-edit">Edit text</button>
+      <button class="b" id="b-new" hidden>New drill</button>
+      <button class="b ghost" id="b-restart">Restart</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="tw" id="tw"></div>
+    <div id="edit" hidden>
+      <label for="ta" class="crumb" style="display:block">Type or paste any text. Phrases Jeff's system covers will be outlined.</label>
+      <textarea id="ta" spellcheck="false"></textarea>
+      <div class="row2" style="margin-top:10px"><button class="b pri" id="b-apply">Highlight phrases</button><button class="b ghost" id="b-cancel">Cancel</button></div>
+    </div>
+    <div class="twfoot"><div class="legend" id="legend"></div><span class="ix" id="ix"></span></div>
+  </div>
+
+  <div class="card" id="typecard">
+    <div class="typ">
+      <label for="inp">Write along with your steno machine <small>Words gray out as you go. Capitals and punctuation are ignored.</small></label>
+      <input id="inp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Start writing here">
+      <button class="b" id="b-demo" title="Sends the next phrase as if you wrote it in one stroke">Demo stroke</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="s-wpm">0</b><span>words per minute</span></div>
+      <div class="stat"><b id="s-acc">100%</b><span>accuracy</span></div>
+      <div class="stat"><b id="s-ph">0 of 0</b><span>phrases in one stroke</span></div>
+      <div class="bar" aria-hidden="true"><i id="s-bar"></i></div>
+    </div>
+  </div>
+
+  <div class="card done" id="done" hidden></div>
+
+  <div class="card kbc" id="kbcard">
+    <div>
+      <p class="crumb" id="k-lbl">Next phrase</p>
+      <div class="phw" id="k-words"></div>
+      <div class="strk" id="k-strk"></div>
+      <div class="alts" id="k-alts"></div>
+      <div class="parts" id="k-parts"></div>
+      <div class="cap" id="k-cap"></div>
+    </div>
+    <div class="kbwrap" id="k-kb"></div>
+  </div>
+</section>
+
+<!-- LESSONS -->
+<section class="view" id="v-lessons" hidden aria-labelledby="l-title">
+  <header class="vh"><div><p class="crumb">Guided plan</p><h1 id="l-title">Lessons</h1></div><p class="mu" id="l-prog" style="max-width:420px"></p></header>
+  <div class="grid" id="les-grid"></div>
+</section>
+
+<!-- DRILLS -->
+<section class="view" id="v-drills" hidden aria-labelledby="d-title">
+  <header class="vh"><div><p class="crumb">Build your own</p><h1 id="d-title">Custom drills</h1></div>
+    <div class="tools"><button class="b pri" id="d-start">Start this drill</button></div></header>
+  <div class="bld">
+    <form class="card" id="dform" onsubmit="return false"></form>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card"><h2>Preview</h2><div class="prev" id="d-prev"></div><button class="b ghost" id="d-shuffle" style="margin-top:8px">Shuffle preview</button></div>
+      <div class="card"><h2>Saved drills</h2>
+        <div class="row2"><label for="d-name" class="crumb" style="width:100%;margin:0">Name this drill</label><input class="inp" id="d-name" style="flex:1 1 160px;min-height:44px" placeholder="My verb drill"><button class="b" id="d-save">Save</button></div>
+        <div class="saved" id="d-saved" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MISSED -->
+<section class="view" id="v-missed" hidden aria-labelledby="m-title">
+  <header class="vh"><div><p class="crumb">Practice what you miss most</p><h1 id="m-title">Missed phrases</h1></div>
+    <div class="tools"><button class="b pri" id="m-go">Practice top misses</button><button class="b ghost" id="m-clear">Clear list</button></div></header>
+  <div class="card" id="m-list"></div>
+</section>
+
+<!-- REFERENCE -->
+<section class="view" id="v-reference" hidden aria-labelledby="r-title">
+  <header class="vh"><div><p class="crumb">Look up any phrase or stroke</p><h1 id="r-title">Stroke lookup</h1></div></header>
+  <div class="refg">
+    <div class="card">
+      <label for="q" class="crumb" style="display:block">Type a phrase, like <i>if you want to</i>, or a stroke, like <i>STPAUPT</i></label>
+      <input class="inp" id="q" autocomplete="off" spellcheck="false">
+      <div class="res" id="r-res" style="margin-top:10px"></div>
+    </div>
+    <div class="card kbc" style="grid-template-columns:minmax(0,1fr)">
+      <div><div class="phw" id="r-words"></div><div class="strk" id="r-strk"></div><div class="parts" id="r-parts"></div></div>
+      <div class="kbwrap" id="r-kb"></div>
+    </div>
+  </div>
+  <div class="card"><h2>Verb chart</h2><p class="mu" style="margin:-4px 0 14px">Your right hand writes the verb. Add <b>T</b> for the extra word (to, that, a) and <b>D</b> for past tense. Pick one to see it in a phrase.</p><div class="verbs" id="verbs"></div></div>
+</section>
+
+<!-- SETTINGS -->
+<section class="view" id="v-prefs" hidden aria-labelledby="st-title">
+  <header class="vh"><div><p class="crumb">Make it yours</p><h1 id="st-title">Settings</h1></div></header>
+  <div class="set">
+    <div class="card"><h2>Category colors</h2><div class="colors" id="colors"></div><button class="b ghost" id="c-reset" style="margin-top:12px">Reset colors</button></div>
+    <div class="card"><h2>Keyboard hints</h2><div class="radio" id="hints">
+      <label><input type="radio" name="hint" value="on"> Always show the stroke</label>
+      <label><input type="radio" name="hint" value="after"> Show after a mistake</label>
+      <label><input type="radio" name="hint" value="off"> Never show</label></div></div>
+    <div class="card"><h2>Highlighting your text</h2><div class="radio">
+      <label><input type="radio" name="minw" value="2"> Phrases of two or more words</label>
+      <label><input type="radio" name="minw" value="1"> Single words too (very busy)</label></div>
+      <h3 style="margin-top:14px">When both systems cover a phrase, show</h3>
+      <div class="radio"><label><input type="radio" name="pref" value="simple"> The simple stroke</label><label><input type="radio" name="pref" value="full"> The full stroke</label></div></div>
+    <div class="card"><h2>Your progress</h2><p class="mu">Lesson scores and missed phrases are kept in this browser only.</p><button class="b" id="p-reset" style="margin-top:12px">Clear progress</button></div>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+const TABLES = {"STARTERS":{"SWR":["I","1ps",null],"KPWR":["you","2p",null],"KWHR":["he","3ps",null],"SKWHR":["she","3ps",null],"SKPWR":["it","3ps",null],"TWR":["we","1pp",null],"TWH":["they","3pp",null],"STKH":["this","3ps",null],"STWH":["that","3ps",null],"STHR":["there","3ps",{"":true,"D":true,"B":true,"BT":true,"BD":true,"BTD":true,"BG":true,"BGD":true,"G":true,"GD":true,"PZ":true,"PDZ":true,"T":true,"TD":true,"TS":true,"TSDZ":true,"LZ":true,"LZD":true,"PL":true,"PLT":true,"PLD":true,"PLTD":true,"PBLGS":true,"PBLGTS":true,"PBLGSZ":true,"PBLGTSDZ":true,"RPG":true,"RPGD":true,"RPGT":true,"RPGTD":true,"RLG":true,"RLGD":true,"PLS":true,"PLSZ":true,"PLTS":true,"PLTSDZ":true,"Z":true,"DZ":true,"TZ":true,"TDZ":true}],"STPHR":["there","3pp",{"":true,"D":true,"B":true,"BT":true,"BD":true,"BTD":true,"BG":true,"BGD":true,"G":true,"GD":true,"PZ":true,"PDZ":true,"T":true,"TD":true,"TS":true,"TSDZ":true,"LZ":true,"LZD":true,"PL":true,"PLT":true,"PLD":true,"PLTD":true,"PBLGS":true,"PBLGTS":true,"PBLGSZ":true,"PBLGTSDZ":true,"RPG":true,"RPGD":true,"RPGT":true,"RPGTD":true,"RLG":true,"RLGD":true,"PLS":true,"PLSZ":true,"PLTS":true,"PLTSDZ":true,"Z":true,"DZ":true,"TZ":true,"TDZ":true}],"STKPWHR":["","b3ps",null],"STWR":["","b3pp",null]},"SIMPLE_STARTERS":{"STHA":[" that",null],"STPA":[" if",null],"SWH":[" when",null],"SWHA":[" what",null],"SWHR":[" where",null],"SWHO":[" who",null],"SWHAO":[" why",null],"SPWHR":[" but",null],"STPR":[" for",null],"SKP":[" and",null]},"SIMPLE_PRONOUNS":{"E":["he","3ps",null],"*E":["she","3ps",null],"U":["you","2p",null],"*U":["they","3pp",null],"EU":["I","1ps",null],"*EU":["we","1pp",null],"*":["it","3ps",null]},"SIMPLE_STRUCTURES":{"":["* !",true,null],"F":[{"present":{"null":"* ! have","3ps":"* ! has","present-participle":"* ! having","past-participle":"* ! had"},"past":{"root":"* ! have","null":"* ! had","present-participle":"* ! having","past-participle":"* ! had"}},true,"past-participle"]},"MIDDLES":{"":{"present":{"null":[" do","root"],"3ps":[" does","root"]},"past":[" did","root"]},"*":{"present":{"null":[" don't","root"],"3ps":[" doesn't","root"]},"past":[" didn't","root"]},"A":{"present":[" can","root"],"past":[" could","root"]},"A*":{"present":[" can't","root"],"past":[" couldn't","root"]},"O":{"present":[" shall","root"],"past":[" should","root"]},"O*":{"present":[" shall not","root"],"past":[" shouldn't","root"]},"AO":{"present":[" will","root"],"past":[" would","root"]},"AO*":{"present":[" won't","root"],"past":[" wouldn't","root"]}},"STRUCTURE_EXCEPTIONS":{"":["!",false,null],"*E":[{"present":{"null":"! aren't","1ps":"! am not","3ps":"! isn't"},"past":{"null":"! weren't","1ps":"! wasn't","3ps":"! wasn't"}},false,"present-participle"],"E":[{"present":{"null":"! are","1ps":"! am","3ps":"! is"},"past":{"null":"! were","1ps":"! was","3ps":"! was"}},false,"present-participle"],"*F":[{"present":{"null":"! haven't","3ps":"! hasn't"},"past":"! hadn't"},false,"past-participle"],"F":[{"present":{"null":"! have","3ps":"! has"},"past":"! had"},false,"past-participle"],"*EF":[{"present":{"null":"! haven't been","3ps":"! hasn't been"},"past":"! hadn't been"},false,"present-participle"],"EF":[{"present":{"null":"! have been","3ps":"! has been"},"past":"! had been"},false,"present-participle"],"EU":["! still",false,null],"EUF":["! never",false,null],"UF":["! just",false,null],"STWRU":["to",false,"root"],"STWR*U":["not to",false,"root"],"STKPWHRU":["to",false,"root"],"STKPWHR*U":["not to",false,"root"]},"STRUCTURES":{"":["!*",true,null],"*":["!*",true,null],"*E":[{"present":{"null":"!* are","root":"!* be","1ps":"!* am","3ps":"!* is","present-participle":"!* being","past-participle":"!* been"},"past":{"null":"!* were","root":"!* be","1ps":"!* was","3ps":"!* was","present-participle":"!* being","past-participle":"!* been"}},true,"present-participle"],"E":[{"present":{"null":"!* are","root":"!* be","1ps":"!* am","3ps":"!* is","present-participle":"!* being","past-participle":"!* been"},"past":{"null":"!* were","root":"!* be","1ps":"!* was","3ps":"!* was","present-participle":"!* being","past-participle":"!* been"}},true,"present-participle"],"*EF":[{"present":{"null":"!* have been","3ps":"!* has been","present-participle":"!* having been","past-participle":"!* had been"},"past":{"root":"!* have been","null":"!* had been","present-participle":"!* having been","past-participle":"!* had been"}},true,"present-participle"],"EF":[{"present":{"null":"!* have been","3ps":"!* has been","present-participle":"!* having been","past-participle":"!* had been"},"past":{"root":"!* have been","null":"!* had been","present-participle":"!* having been","past-participle":"!* had been"}},true,"present-participle"],"*F":[{"present":{"null":"!* have","3ps":"!* has","present-participle":"!* having","past-participle":"!* had"},"past":{"root":"!* have","null":"!* had","present-participle":"!* having","past-participle":"!* had"}},true,"past-participle"],"F":[{"present":{"null":"!* have","3ps":"!* has","present-participle":"!* having","past-participle":"!* had"},"past":{"root":"!* have","null":"!* had","present-participle":"!* having","past-participle":"!* had"}},true,"past-participle"],"*EU":["! still*",true,null],"EU":["!* still",true,null],"*EUF":["!* even",true,null],"EUF":["!* never",true,null],"*U":[{"present":{"null":"* !","b3ps-root":"* always","b3pp-root":"* always"},"past":{"null":"* !","b3ps-root":"* always","b3pp-root":"* always"}},true,null],"U":[{"present":{"null":"* !","b3ps-root":"* always","b3pp-root":"* always"},"past":{"null":"* !","b3ps-root":"* always","b3pp-root":"* always"}},true,null],"*UF":["! just*",true,null],"UF":["!* just",true,null]},"ENDERS":{"":["present",""],"D":["past",""],"RB":["present",{"null":" ask","3ps":" asks","present-participle":" asking","past-participle":" asked"}],"RBD":["past",{"null":" asked","root":" ask","present-participle":" asking","past-participle":" asked"}],"B":["present",{"null":" are","root":" be","1ps":" am","3ps":" is","present-participle":" being","past-participle":" been"}],"BT":["present",{"null":" are a","root":" be a","1ps":" am a","3ps":" is a","present-participle":" being a","past-participle":" been a"}],"BD":["past",{"null":" were","root":" be","1ps":" was","3ps":" was","present-participle":" being","past-participle":" been"}],"BTD":["past",{"null":" were a","root":" be a","1ps":" was a","3ps":" was a","present-participle":" being a","past-participle":" been a"}],"RPBG":["present",{"null":" become","3ps":" becomes","present-participle":" becoming","past-participle":" become"}],"RPBGT":["present",{"null":" become a","3ps":" becomes a","present-participle":" becoming a","past-participle":" become a"}],"RPBGD":["past",{"null":" became","root":" become","present-participle":" becoming","past-participle":" become"}],"RPBGTD":["past",{"null":" became a","root":" become a","present-participle":" becoming a","past-participle":" become a"}],"BL":["present",{"null":" believe","3ps":" believes","present-participle":" believing","past-participle":" believed"}],"BLT":["present",{"null":" believe that","3ps":" believes that","present-participle":" believing that","past-participle":" believed that"}],"BLD":["past",{"null":" believed","root":" believe","present-participle":" believing","past-participle":" believed"}],"BLTD":["past",{"null":" believed that","root":" believe that","present-participle":" believing that","past-participle":" believed that"}],"RBLG":["present",{"null":" call","3ps":" calls","present-participle":" calling","past-participle":" called"}],"RBLGD":["past",{"null":" called","root":" call","present-participle":" calling","past-participle":" called"}],"BGS":["present"," can"],"BGSZ":["past"," could"],"RZ":["present",{"null":" care","3ps":" cares","present-participle":" caring","past-participle":" cared"}],"RDZ":["past",{"null":" cared","root":" care","present-participle":" caring","past-participle":" cared"}],"PBGZ":["present",{"null":" change","3ps":" changes","present-participle":" changing","past-participle":" changed"}],"PBGDZ":["past",{"null":" changed","root":" change","present-participle":" changing","past-participle":" changed"}],"BG":["present",{"null":" come","3ps":" comes","present-participle":" coming","past-participle":" come"}],"BGT":["present",{"null":" come to","3ps":" comes to","present-participle":" coming to","past-participle":" come to"}],"BGD":["past",{"null":" came","root":" come","present-participle":" coming","past-participle":" come"}],"BGTD":["past",{"null":" came to","root":" come to","present-participle":" coming to","past-participle":" come to"}],"RBGZ":["present",{"null":" consider","3ps":" considers","present-participle":" considering","past-participle":" considered"}],"RBGDZ":["past",{"null":" considered","root":" consider","present-participle":" considering","past-participle":" considered"}],"RP":["present",{"null":" do","3ps":" does","present-participle":" doing","past-participle":" done"}],"RPT":["present",{"null":" do it","3ps":" does it","present-participle":" doing it","past-participle":" done it"}],"RPD":["past",{"null":" did","root":" do","present-participle":" doing","past-participle":" done"}],"RPTD":["past",{"null":" did it","root":" do it","present-participle":" doing it","past-participle":" done it"}],"PGS":["present",{"null":" expect","3ps":" expects","present-participle":" expecting","past-participle":" expected"}],"PGTS":["present",{"null":" expect that","3ps":" expects that","present-participle":" expecting that","past-participle":" expected that"}],"PGSZ":["past",{"null":" expected","root":" expect","present-participle":" expecting","past-participle":" expected"}],"PGTSDZ":["past",{"null":" expected that","root":" expect that","present-participle":" expecting that","past-participle":" expected that"}],"LT":["present",{"null":" feel","3ps":" feels","present-participle":" feeling","past-participle":" felt"}],"LTS":["present",{"null":" feel like","3ps":" feels like","present-participle":" feeling like","past-participle":" felt like"}],"LTD":["past",{"null":" felt","root":" feel","present-participle":" feeling","past-participle":" felt"}],"LTSDZ":["past",{"null":" felt like","root":" feel like","present-participle":" feeling like","past-participle":" felt like"}],"PBLG":["present",{"null":" find","3ps":" finds","present-participle":" finding","past-participle":" found"}],"PBLGT":["present",{"null":" find that","3ps":" finds that","present-participle":" finding that","past-participle":" found that"}],"PBLGD":["past",{"null":" found","root":" find","present-participle":" finding","past-participle":" found"}],"PBLGTD":["past",{"null":" found that","root":" find that","present-participle":" finding that","past-participle":" found that"}],"RG":["present",{"null":" forget","3ps":" forgets","present-participle":" forgetting","past-participle":" forgotten"}],"RGT":["present",{"null":" forget to","3ps":" forgets to","present-participle":" forgetting to","past-participle":" forgotten to"}],"RGD":["past",{"null":" forgot","root":" forget","present-participle":" forgetting","past-participle":" forgotten"}],"RGTD":["past",{"null":" forgot to","root":" forget to","present-participle":" forgetting to","past-participle":" forgotten to"}],"GS":["present",{"null":" get","3ps":" gets","present-participle":" getting","past-participle":" got"}],"GTS":["present",{"null":" get to","3ps":" gets to","present-participle":" getting to","past-participle":" got to"}],"GSZ":["past",{"null":" got","root":" get","present-participle":" getting","past-participle":" got"}],"GTSDZ":["past",{"null":" got to","root":" get to","present-participle":" getting to","past-participle":" got to"}],"GZ":["present",{"null":" give","3ps":" gives","present-participle":" giving","past-participle":" given"}],"GDZ":["past",{"null":" gave","root":" give","present-participle":" giving","past-participle":" given"}],"G":["present",{"null":" go","3ps":" goes","present-participle":" going","past-participle":" gone"}],"GT":["present",{"null":" go to","3ps":" goes to","present-participle":" going to","past-participle":" gone to"}],"GD":["past",{"null":" went","root":" go","present-participle":" going","past-participle":" gone"}],"GTD":["past",{"null":" went to","root":" go to","present-participle":" going to","past-participle":" gone to"}],"T":["present",{"null":" have","3ps":" has","present-participle":" having","past-participle":" had"}],"TS":["present",{"null":" have to","3ps":" has to","present-participle":" having to","past-participle":" had to"}],"TD":["past",{"null":" had","root":" have","present-participle":" having","past-participle":" had"}],"TSDZ":["past",{"null":" had to","root":" have to","present-participle":" having to","past-participle":" had to"}],"PZ":["present",{"null":" happen","3ps":" happens","present-participle":" happening","past-participle":" happened"}],"PDZ":["past",{"null":" happened","root":" happen","present-participle":" happening","past-participle":" happened"}],"PG":["present",{"null":" hear","3ps":" hears","present-participle":" hearing","past-participle":" heard"}],"PGT":["present",{"null":" hear that","3ps":" hears that","present-participle":" hearing that","past-participle":" heard that"}],"PGD":["past",{"null":" heard","root":" hear","present-participle":" hearing","past-participle":" heard"}],"PGTD":["past",{"null":" heard that","root":" hear that","present-participle":" hearing that","past-participle":" heard that"}],"RPS":["present",{"null":" hope","3ps":" hopes","present-participle":" hoping","past-participle":" hoped"}],"RPTS":["present",{"null":" hope to","3ps":" hopes to","present-participle":" hoping to","past-participle":" hoped to"}],"RPSZ":["past",{"null":" hoped","root":" hope","present-participle":" hoping","past-participle":" hoped"}],"RPTSDZ":["past",{"null":" hoped to","root":" hope to","present-participle":" hoping to","past-participle":" hoped to"}],"PLG":["present",{"null":" imagine","3ps":" imagines","present-participle":" imagining","past-participle":" imagined"}],"PLGT":["present",{"null":" imagine that","3ps":" imagines that","present-participle":" imagining that","past-participle":" imagined that"}],"PLGD":["past",{"null":" imagined","root":" imagine","present-participle":" imagining","past-participle":" imagined"}],"PLGTD":["past",{"null":" imagined that","root":" imagine that","present-participle":" imagining that","past-participle":" imagined that"}],"PBLGSZ":["present"," just"],"PBLGTSDZ":["past"," just"],"PBGS":["present",{"null":" keep","3ps":" keeps","present-participle":" keeping","past-participle":" kept"}],"PBGSZ":["past",{"null":" kept","root":" keep","present-participle":" keeping","past-participle":" kept"}],"PB":["present",{"null":" know","3ps":" knows","present-participle":" knowing","past-participle":" known"}],"PBT":["present",{"null":" know that","3ps":" knows that","present-participle":" knowing that","past-participle":" known that"}],"PBD":["past",{"null":" knew","root":" know","present-participle":" knowing","past-participle":" known"}],"PBTD":["past",{"null":" knew that","root":" know that","present-participle":" knowing that","past-participle":" known that"}],"RPBS":["present",{"null":" learn","3ps":" learns","present-participle":" learning","past-participle":" learned"}],"RPBTS":["present",{"null":" learn to","3ps":" learns to","present-participle":" learning to","past-participle":" learned to"}],"RPBSZ":["past",{"null":" learned","root":" learn","present-participle":" learning","past-participle":" learned"}],"RPBTSDZ":["past",{"null":" learned to","root":" learn to","present-participle":" learning to","past-participle":" learned to"}],"LGZ":["present",{"null":" leave","3ps":" leaves","present-participle":" leaving","past-participle":" left"}],"LGDZ":["past",{"null":" left","root":" leave","present-participle":" leaving","past-participle":" left"}],"LS":["present",{"null":" let","3ps":" lets","present-participle":" letting","past-participle":" let"}],"LSZ":["past",{"null":" let","present-participle":" letting","past-participle":" let"}],"BLG":["present",{"null":" like","3ps":" likes","present-participle":" liking","past-participle":" liked"}],"BLGT":["present",{"null":" like to","3ps":" likes to","present-participle":" liking to","past-participle":" liked to"}],"BLGD":["past",{"null":" liked","root":" like","present-participle":" liking","past-participle":" liked"}],"BLGTD":["past",{"null":" liked to","root":" like to","present-participle":" liking to","past-participle":" liked to"}],"LZ":["present",{"null":" live","3ps":" lives","present-participle":" living","past-participle":" lived"}],"LDZ":["past",{"null":" lived","root":" live","present-participle":" living","past-participle":" lived"}],"L":["present",{"null":" look","3ps":" looks","present-participle":" looking","past-participle":" looked"}],"LD":["past",{"null":" looked","root":" look","present-participle":" looking","past-participle":" looked"}],"LG":["present",{"null":" love","3ps":" loves","present-participle":" loving","past-participle":" loved"}],"LGT":["present",{"null":" love to","3ps":" loves to","present-participle":" loving to","past-participle":" loved to"}],"LGD":["past",{"null":" loved","root":" love","present-participle":" loving","past-participle":" loved"}],"LGTD":["past",{"null":" loved to","root":" love to","present-participle":" loving to","past-participle":" loved to"}],"RPBL":["present",{"null":" make","3ps":" makes","present-participle":" making","past-participle":" made"}],"RPBLT":["present",{"null":" make a","3ps":" makes a","present-participle":" making a","past-participle":" made a"}],"RPBLD":["past",{"null":" made","root":" make","present-participle":" making","past-participle":" made"}],"RPBLTD":["past",{"null":" made a","root":" make a","present-participle":" making a","past-participle":" made a"}],"PL":["present"," may"],"PLT":["present"," may be"],"PLD":["past"," might"],"PLTD":["past"," might be"],"PBL":["present",{"null":" mean","3ps":" means","present-participle":" meaning","past-participle":" meant"}],"PBLT":["present",{"null":" mean to","3ps":" means to","present-participle":" meaning to","past-participle":" meant to"}],"PBLD":["past",{"null":" meant","root":" mean","present-participle":" meaning","past-participle":" meant"}],"PBLTD":["past",{"null":" meant to","root":" mean to","present-participle":" meaning to","past-participle":" meant to"}],"PBLS":["present",{"null":" mind","3ps":" minds","present-participle":" minding","past-participle":" minded"}],"PBLSZ":["past",{"null":" minded","root":" mind","present-participle":" minding","past-participle":" minded"}],"PLZ":["present",{"null":" move","3ps":" moves","present-participle":" moving","past-participle":" moved"}],"PLDZ":["past",{"null":" moved","root":" move","present-participle":" moving","past-participle":" moved"}],"PBLGS":["present"," must"],"PBLGTS":["present"," must be"],"RPG":["present",{"null":" need","3ps":" needs","present-participle":" needing","past-participle":" needed"}],"RPGT":["present",{"null":" need to","3ps":" needs to","present-participle":" needing to","past-participle":" needed to"}],"RPGD":["past",{"null":" needed","root":" need","present-participle":" needing","past-participle":" needed"}],"RPGTD":["past",{"null":" needed to","root":" need to","present-participle":" needing to","past-participle":" needed to"}],"PS":["present",{"null":" put","3ps":" puts","present-participle":" putting","past-participle":" put"}],"PTS":["present",{"null":" put it","3ps":" puts it","present-participle":" putting it","past-participle":" put it"}],"PSZ":["past",{"null":" put","root":" put","present-participle":" putting","past-participle":" put"}],"PTSDZ":["past",{"null":" put it","root":" put it","present-participle":" putting it","past-participle":" put it"}],"RS":["present",{"null":" read","3ps":" reads","present-participle":" reading","past-participle":" read"}],"RSZ":["past",{"null":" read","root":" read","present-participle":" reading","past-participle":" read"}],"RLG":["present"," really"],"RLGD":["past"," really"],"RL":["present",{"null":" recall","3ps":" recalls","present-participle":" recalling","past-participle":" recalled"}],"RLD":["past",{"null":" recalled","root":" recall","present-participle":" recalling","past-participle":" recalled"}],"RLS":["present",{"null":" realize","3ps":" realizes","present-participle":" realizing","past-participle":" realized"}],"RLTS":["present",{"null":" realize that","3ps":" realizes that","present-participle":" realizing that","past-participle":" realized that"}],"RLSZ":["past",{"null":" realized","root":" realize","present-participle":" realizing","past-participle":" realized"}],"RLTSDZ":["past",{"null":" realized that","root":" realize that","present-participle":" realizing that","past-participle":" realized that"}],"RPL":["present",{"null":" remember","3ps":" remembers","present-participle":" remembering","past-participle":" remembered"}],"RPLT":["present",{"null":" remember that","3ps":" remembers that","present-participle":" remembering that","past-participle":" remembered that"}],"RPLD":["past",{"null":" remembered","root":" remember","present-participle":" remembering","past-participle":" remembered"}],"RPLTD":["past",{"null":" remembered that","root":" remember that","present-participle":" remembering that","past-participle":" remembered that"}],"RPLS":["present",{"null":" remain","3ps":" remains","present-participle":" remaining","past-participle":" remained"}],"RPLSZ":["past",{"null":" remained","root":" remain","present-participle":" remaining","past-participle":" remained"}],"R":["present",{"null":" run","3ps":" runs","present-participle":" running","past-participle":" run"}],"RD":["past",{"null":" ran","root":" run","present-participle":" running","past-participle":" run"}],"BS":["present",{"null":" say","3ps":" says","present-participle":" saying","past-participle":" said"}],"BTS":["present",{"null":" say that","3ps":" says that","present-participle":" saying that","past-participle":" said that"}],"BSZ":["past",{"null":" said","root":" say","present-participle":" saying","past-participle":" said"}],"BTSDZ":["past",{"null":" said that","root":" say that","present-participle":" saying that","past-participle":" said that"}],"S":["present",{"null":" see","3ps":" sees","present-participle":" seeing","past-participle":" seen"}],"SZ":["past",{"null":" saw","root":" see","present-participle":" seeing","past-participle":" seen"}],"BLS":["present",{"null":" set","3ps":" sets","present-participle":" setting","past-participle":" set"}],"BLSZ":["past",{"null":" set","root":" set","present-participle":" setting","past-participle":" set"}],"PLS":["present",{"null":" seem","3ps":" seems","present-participle":" seeming","past-participle":" seemed"}],"PLTS":["present",{"null":" seem to","3ps":" seems to","present-participle":" seeming to","past-participle":" seemed to"}],"PLSZ":["past",{"null":" seemed","root":" seem","present-participle":" seeming","past-participle":" seemed"}],"PLTSDZ":["past",{"null":" seemed to","root":" seem to","present-participle":" seeming to","past-participle":" seemed to"}],"RBL":["present"," shall"],"RBLD":["past"," should"],"RBZ":["present",{"null":" show","3ps":" shows","present-participle":" showing","past-participle":" shown"}],"RBDZ":["past",{"null":" showed","root":" show","present-participle":" showing","past-participle":" shown"}],"RBT":["present",{"null":" take","3ps":" takes","present-participle":" taking","past-participle":" taken"}],"RBTD":["past",{"null":" took","root":" take","present-participle":" taking","past-participle":" taken"}],"RLT":["present",{"null":" tell","3ps":" tells","present-participle":" telling","past-participle":" told"}],"RLTD":["past",{"null":" told","root":" tell","present-participle":" telling","past-participle":" told"}],"PBG":["present",{"null":" think","3ps":" thinks","present-participle":" thinking","past-participle":" thought"}],"PBGT":["present",{"null":" think that","3ps":" thinks that","present-participle":" thinking that","past-participle":" thought that"}],"PBGD":["past",{"null":" thought","root":" think","present-participle":" thinking","past-participle":" thought"}],"PBGTD":["past",{"null":" thought that","root":" think that","present-participle":" thinking that","past-participle":" thought that"}],"RT":["present",{"null":" try","3ps":" tries","present-participle":" trying","past-participle":" tried"}],"RTS":["present",{"null":" try to","3ps":" tries to","present-participle":" trying to","past-participle":" tried to"}],"RTD":["past",{"null":" tried","root":" try","present-participle":" trying","past-participle":" tried"}],"RTSDZ":["past",{"null":" tried to","root":" try to","present-participle":" trying to","past-participle":" tried to"}],"RPB":["present",{"null":" understand","3ps":" understands","present-participle":" understanding","past-participle":" understood"}],"RPBT":["present",{"null":" understand the","3ps":" understands the","present-participle":" understanding the","past-participle":" understood the"}],"RPBD":["past",{"null":" understood","root":" understand","present-participle":" understanding","past-participle":" understood"}],"RPBTD":["past",{"null":" understood the","root":" understand the","present-participle":" understanding the","past-participle":" understood the"}],"Z":["present",{"null":" use","3ps":" uses","present-participle":" using","past-participle":" used"}],"DZ":["past",{"null":" used","root":" use","present-participle":" using","past-participle":" used"}],"TZ":["present"," used to"],"TDZ":["past"," used to"],"P":["present",{"null":" want","3ps":" wants","present-participle":" wanting","past-participle":" wanted"}],"PT":["present",{"null":" want to","3ps":" wants to","present-participle":" wanting to","past-participle":" wanted to"}],"PD":["past",{"null":" wanted","root":" want","present-participle":" wanting","past-participle":" wanted"}],"PTD":["past",{"null":" wanted to","root":" want to","present-participle":" wanting to","past-participle":" wanted to"}],"RBGS":["present"," will"],"RBGSZ":["past"," would"],"RBS":["present",{"null":" wish","3ps":" wishes","present-participle":" wishing","past-participle":" wished"}],"RBTS":["present",{"null":" wish to","3ps":" wishes to","present-participle":" wishing to","past-participle":" wished to"}],"RBSZ":["past",{"null":" wished","root":" wish","present-participle":" wishing","past-participle":" wished"}],"RBTSDZ":["past",{"null":" wished to","root":" wish to","present-participle":" wishing to","past-participle":" wished to"}],"RBG":["present",{"null":" work","3ps":" works","present-participle":" working","past-participle":" worked"}],"RBGT":["present",{"null":" work on","3ps":" works on","present-participle":" working on","past-participle":" worked on"}],"RBGD":["past",{"null":" worked","root":" work","present-participle":" working","past-participle":" worked"}],"RBGTD":["past",{"null":" worked on","root":" work on","present-participle":" working on","past-participle":" worked on"}]},"NON_PHRASE_STROKES":{"STHR":true,"STHRET":true,"STHREUPLT":true,"STPHREFPLT":true,"SKPUR":true,"SKPUL":true,"SKPEUT":true,"SKP*":true}};
+// ENGINE_START
+const JP = (() => {
+  const T = TABLES;
+  const ld1 = (d, k) => {
+    if (d === null || typeof d !== 'object' || Array.isArray(d)) return d;
+    if (k == null) k = 'null';
+    let r = d[k]; if (r != null) return r;
+    if (k.includes('-')) { k = k.split('-')[1]; r = d[k]; if (r != null) return r; }
+    if (k[0] === 'b') { r = d[k.slice(1)]; if (r != null) return r; }
+    return d['null'];
+  };
+  const ld = (d, ...ks) => { for (const k of ks) d = ld1(d, k); return d; };
+  const LEFTS = [...new Set([...Object.keys(T.STARTERS), ...Object.keys(T.SIMPLE_STARTERS).map(k => k.replace(/[AO]+$/, ''))])];
+  const strokeOf = (L, v1, st, v2, f, e) => L + v1 + st + v2 + (!(v1 || st || v2) && (f + e) ? '-' : '') + f + e;
+  const isNeg = w => /n't$|^not$/.test(w);
+  // returns {stroke, mode, text, words:[{w,cat}], parts} or null
+  function lookup(L, v1, st, v2, f, e) {
+    const stroke = strokeOf(L, v1, st, v2, f, e);
+    if (T.NON_PHRASE_STROKES[stroke]) return null;
+    const ender = T.ENDERS[e]; if (!ender) return null;
+    let starterL, middleL, structL, mode;
+    const ss = T.SIMPLE_STARTERS[L + v1], sp = T.SIMPLE_PRONOUNS[st + v2];
+    if (ss && sp) { mode = 'simple'; starterL = sp; middleL = ss; structL = T.SIMPLE_STRUCTURES[f]; }
+    else {
+      mode = 'full';
+      starterL = T.STARTERS[L]; if (!starterL) return null;
+      const valid = starterL[2]; if (valid && !valid[e]) return null;
+      middleL = T.MIDDLES[v1 + st];
+      structL = T.STRUCTURE_EXCEPTIONS[L + v1 + st + v2 + f] || T.STRUCTURE_EXCEPTIONS[v1 + st + v2 + f] || T.STRUCTURES[st + v2 + f];
+      if (!middleL || !structL) return null;
+    }
+    let [starter, vf] = starterL;
+    const [tense, verb] = ender;
+    const [mw, mvf] = ld(middleL, tense, vf);
+    const [sfmt, useM, sUpd] = ld(structL, tense, vf);
+    const ovf = vf;
+    if (useM && mvf) vf = mvf;
+    const fmt = ld(sfmt, tense, ovf + '-' + vf);
+    if (typeof fmt !== 'string') return null;
+    if (sUpd) vf = sUpd;
+    const ending = ld(verb, vf);
+    if (ending == null || typeof ending !== 'string') return null;
+    const starterCat = mode === 'simple' ? 'pronoun' : 'starter';
+    const middleCat = mode === 'simple' ? 'starter' : 'aux';
+    const segs = []; let usedStar = false, lit = '';
+    const flush = () => { if (lit) segs.push([lit, 'structure']); lit = ''; };
+    for (const ch of fmt) {
+      if (ch === '!') { flush(); segs.push([starter, starterCat]); }
+      else if (ch === '*' && !usedStar) { flush(); segs.push([mw, middleCat]); usedStar = true; }
+      else lit += ch;
+    }
+    flush(); segs.push([ending, 'verb']);
+    const words = [];
+    for (const [s, c] of segs) for (const w of s.split(/\s+/).filter(Boolean))
+      words.push({ w, cat: (c !== 'verb' && isNeg(w)) ? 'not' : c });
+    const text = segs.map(s => s[0]).join('');
+    return { stroke, mode, text: text.trim(), words, parts: { L, v1, st, v2, f, e } };
+  }
+  function* all() {
+    for (const L of LEFTS) for (const v1 of ['', 'A', 'O', 'AO']) for (const st of ['', '*'])
+      for (const v2 of ['', 'E', 'U', 'EU']) for (const f of ['', 'F']) for (const e in T.ENDERS) {
+        const r = lookup(L, v1, st, v2, f, e); if (r) yield r;
+      }
+  }
+  // stroke string -> parts
+  const RX = /^(S?T?K?P?W?H?R?)(A?O?)-?(\*?)(E?U?)(F?)(R?P?B?L?G?T?S?D?Z?)$/;
+  function parse(stroke) {
+    const m = RX.exec(stroke.toUpperCase().replace(/\s/g, '')); if (!m) return null;
+    return lookup(m[1], m[2], m[3], m[4], m[5], m[6]);
+  }
+  return { lookup, all, parse, T, LEFTS };
+})();
+// ENGINE_END
+
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('jpt.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('jpt.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const CATS = [['starter','Starter'],['pronoun','Pronoun'],['aux','Aux verb'],['not','Not'],['structure','Structure'],['verb','Verb']];
+const DEF_COLORS = {starter:'#3dd6b0',pronoun:'#ff9d5c',aux:'#f4cf4a',not:'#b48cff',structure:'#ff6b8a',verb:'#66a8ff'};
+const prefs = Object.assign({hint:'on', minw:2, pref:'simple', col:innerWidth < 760, colors:{...DEF_COLORS}}, store.get('prefs', {}));
+const savePrefs = () => store.set('prefs', prefs);
+const applyColors = () => { for (const [k] of CATS) document.documentElement.style.setProperty('--c-' + k, prefs.colors[k] || DEF_COLORS[k]); };
+applyColors();
+
+/* ---------- system data for drills ---------- */
+const SIMPLE_ST = [['STHA','that'],['STPA','if'],['SWH','when'],['SWHA','what'],['SWHR','where'],['SWHO','who'],['SWHAO','why'],['SPWHR','but'],['STPR','for'],['SKP','and']];
+const PRONOUNS = [['EU','I'],['U','you'],['E','he'],['*E','she'],['*EU','we'],['*U','they'],['*','it']];
+const FULL_ST = [['SWR','I'],['KPWR','you'],['KWHR','he'],['SKWHR','she'],['SKPWR','it'],['TWR','we'],['TWH','they'],['STKH','this'],['STWH','that'],['STHR','there (one)'],['STPHR','there (many)'],['STKPWHR','no subject (one)'],['STWR','no subject (many)']];
+const AUX = [['','do / none'],['A','can'],['O','shall'],['AO','will']];
+const STRUCTS = [['','plain'],['U','question'],['F','have'],['E','be + ing'],['EF','have been'],['EU','still'],['EUF','never'],['UF','just']];
+const VERBS = [["RB","ask",""],["B","be","a"],["RPBG","become","a"],["BL","believe","that"],["RBLG","call",""],["BGS","can",""],["RZ","care",""],["PBGZ","change",""],["BG","come","to"],["RBGZ","consider",""],["RP","do","it"],["PGS","expect","that"],["LT","feel","like"],["PBLG","find","that"],["RG","forget","to"],["GS","get","to"],["GZ","give",""],["G","go","to"],["T","have","to"],["PZ","happen",""],["PG","hear","that"],["RPS","hope","to"],["PLG","imagine","that"],["PBLGSZ","just",""],["PBGS","keep",""],["PB","know","that"],["RPBS","learn","to"],["LGZ","leave",""],["LS","let",""],["BLG","like","to"],["LZ","live",""],["L","look",""],["LG","love","to"],["RPBL","make","a"],["PL","may","be"],["PBL","mean","to"],["PLZ","move",""],["PBLGS","must","be"],["RPG","need","to"],["PS","put","it"],["RS","read",""],["RLS","realize","that"],["RLG","really",""],["RL","recall",""],["RPL","remember","that"],["RPLS","remain",""],["R","run",""],["BS","say","that"],["S","see",""],["PLS","seem","to"],["BLS","set",""],["RBL","shall",""],["RBZ","show",""],["RBT","take",""],["RLT","tell",""],["PBG","think","that"],["RT","try","to"],["RPB","understand","the"],["Z","use",""],["P","want","to"],["RBGS","will",""],["RBS","wish","to"],["RBG","work","on"]];
+const ALLV = VERBS.map(v => v[0]);
+const RORD = 'RPBLGTSDZ';
+const sortR = s => [...new Set(s)].sort((a, b) => RORD.indexOf(a) - RORD.indexOf(b)).join('');
+function endKey(base, suf, past) {
+  let k = suf && JP.T.ENDERS[sortR(base + 'T')] ? sortR(base + 'T') : base;
+  if (past) { for (const x of ['D','Z','DZ']) { const c = sortR(k + x); if (JP.T.ENDERS[c]) return c; } }
+  return k;
+}
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function genPhrase(c) {
+  for (let t = 0; t < 60; t++) {
+    const useSimple = c.simple && (!c.full || Math.random() < .5);
+    if (!useSimple && !c.full) return null;
+    const e = endKey(pick(c.verbs.length ? c.verbs : ['P']), c.suffix && Math.random() < .5, c.past && Math.random() < .5);
+    let r;
+    if (useSimple) {
+      const s = pick(c.sst.length ? c.sst : ['STPA']), p = pick(c.pro.length ? c.pro : ['U']);
+      r = JP.lookup(s.replace(/[AO]+$/, ''), s.match(/[AO]*$/)[0], p.includes('*') ? '*' : '', p.replace('*', ''), c.have && Math.random() < .55 ? 'F' : '', e);
+    } else {
+      const s = pick(c.fst.length ? c.fst : ['SWR']), a = pick(c.aux.length ? c.aux : ['']), st = pick(c.str.length ? c.str : ['']);
+      const neg = c.neg && Math.random() < .45 ? '*' : '';
+      r = JP.lookup(s, a, neg, st.replace('F', ''), st.includes('F') ? 'F' : '', e);
+    }
+    if (r) return r;
+  }
+  return null;
+}
+function genDrill(c) {
+  const out = []; let last = '';
+  for (let i = 0; i < (c.count || 20) * 3 && out.length < (c.count || 20); i++) {
+    const r = genPhrase(c); if (r && r.text !== last) { out.push(r); last = r.text; }
+  }
+  return out;
+}
+
+/* ---------- lessons ---------- */
+const V1 = ['P','PB','PBG','S'], V2 = ['P','PB','PBG','S','G','BLG','RPG','BG','RT','L','T','RPBL'];
+const ALLSST = SIMPLE_ST.map(x => x[0]), ALLPRO = PRONOUNS.map(x => x[0]), BASICFST = ['SWR','KPWR','KWHR','SKWHR','SKPWR','TWR','TWH'];
+const base = {simple:false, full:false, sst:[], pro:[], have:false, fst:[], aux:[''], neg:false, str:[''], verbs:V2, suffix:false, past:false, count:16};
+const LESSONS = [
+  {id:'l1', t:'Starters meet pronouns', d:'Your left hand picks the starter word and your thumbs pick the pronoun, all in one stroke.', ex:'STPAUP', c:{simple:true, sst:['STHA','STPA','SWH','SWHA'], pro:['EU','U'], verbs:V1, count:14}},
+  {id:'l2', t:'Every simple starter', d:'All ten starters and all seven pronouns. The asterisk turns he into she and you into they.', ex:'SWHO*EPB', c:{simple:true, sst:ALLSST, pro:ALLPRO}},
+  {id:'l3', t:'Add have with F', d:'Press F to slip have in, and the verb switches to its past participle.', ex:'STPAEUFS', c:{simple:true, sst:ALLSST, pro:ALLPRO, have:true}},
+  {id:'l4', t:'To, that and a', d:'Add T on the right to tack on the word that usually follows the verb.', ex:'SWHUPT', c:{simple:true, sst:ALLSST, pro:ALLPRO, suffix:true, verbs:['P','PB','PBG','RPG','BLG','RT','G','T','RPBL','BL','BG']}},
+  {id:'l5', t:'Past tense with D', d:'Add D (or Z) on the right and the whole phrase moves into the past.', ex:'STHAEPBD', c:{simple:true, sst:ALLSST, pro:ALLPRO, past:true, have:true}},
+  {id:'l6', t:'Full-mode starters', d:'The full system puts the subject on the left hand: I, you, he, she, it, we and they.', ex:'KWHR-PB', c:{full:true, fst:BASICFST}},
+  {id:'l7', t:'Can, shall and will', d:'A, O and AO add an aux verb. With D they become could, should and would.', ex:'TWRAOG', c:{full:true, fst:BASICFST, aux:['A','O','AO'], past:true}},
+  {id:'l8', t:'Saying not', d:'The asterisk makes the aux negative: don\'t, can\'t, shouldn\'t, won\'t.', ex:'SWR*P', c:{full:true, fst:BASICFST, aux:['','A','O','AO'], neg:true}},
+  {id:'l9', t:'Have and be', d:'F adds have, E adds be with an -ing verb, and EF gives have been.', ex:'SKWHREFG', c:{full:true, fst:BASICFST, aux:['','A','AO'], str:['F','E','EF'], past:true}},
+  {id:'l10', t:'Still, never, just, even', d:'EU is still, EUF is never, UF is just. Add the asterisk to EUF for even.', ex:'SWREUP', c:{full:true, fst:BASICFST, str:['EU','EUF','UF'], neg:true}},
+  {id:'l11', t:'Asking questions', d:'U flips the order to make a question: do you, can they, will she.', ex:'KPWRUPB', c:{full:true, fst:BASICFST, aux:['','A','O','AO'], str:['U'], neg:true}},
+  {id:'l12', t:'There, this and that', d:'STHR is there is, STPHR is there are, and this and that join as subjects.', ex:'STHR-B', c:{full:true, fst:['STHR','STPHR','STKH','STWH'], aux:['','A','AO'], verbs:['B','BG','G','T','PL','PZ','LZ','PLS','RPG','PBLGS','Z']}},
+  {id:'l13', t:'Mixed review', d:'Everything so far, simple and full, mixed together.', ex:'STPAUFPT', c:{simple:true, full:true, sst:ALLSST, pro:ALLPRO, have:true, fst:BASICFST.concat(['STHR','STKH','STWH']), aux:['','A','O','AO'], neg:true, str:STRUCTS.map(s => s[0]), suffix:true, past:true, count:24}}
+].map(l => ({...l, c:{...base, ...l.c}}));
+
+/* ---------- keyboard ---------- */
+const KEYS = [['S','S',1,1,2],['T','T',1,2],['P','P',1,3],['H','H',1,4],['*L','*',1,5,2],['K','K',2,2],['W','W',2,3],['R','R',2,4],
+  ['*R','*',1,7,2],['-F','F',1,8],['-P','P',1,9],['-L','L',1,10],['-T','T',1,11],['-D','D',1,12],['-R','R',2,8],['-B','B',2,9],['-G','G',2,10],['-S','S',2,11],['-Z','Z',2,12],
+  ['A','A',4,4],['O','O',4,5],['E','E',4,7],['U','U',4,8]];
+function keyCat(id, mode) {
+  if ('STKPWHR'.includes(id) && id.length === 1) return 'starter';
+  if (id === 'A' || id === 'O') return mode === 'simple' ? 'starter' : 'aux';
+  if (id[0] === '*') return mode === 'simple' ? 'pronoun' : 'not';
+  if (id === 'E' || id === 'U') return mode === 'simple' ? 'pronoun' : 'structure';
+  if (id === '-F') return 'structure';
+  return 'verb';
+}
+function keysOf(en) {
+  const s = new Set(); if (!en) return s; const p = en.parts;
+  for (const ch of p.L + p.v1) s.add(ch);
+  if (p.st) { s.add('*L'); s.add('*R'); }
+  for (const ch of p.v2) s.add(ch);
+  if (p.f) s.add('-F');
+  for (const ch of p.e) s.add('-' + ch);
+  return s;
+}
+function kb(en, o = {}) {
+  const mode = en ? en.mode : (o.mode || 'full'), on = keysOf(en);
+  let h = '';
+  for (const [id, lab, r, c0, rs] of KEYS) {
+    if (o.right && id[0] !== '-') continue;
+    const c = o.right ? c0 - 7 : c0;
+    const cat = keyCat(id, mode), area = `grid-row:${r}${rs ? ' / span ' + rs : ''};grid-column:${c}`, lit = on.has(id) && !o.hide;
+    if (lit) h += `<i class="sh c-${cat}" style="${area}"></i>`;
+    h += `<span class="k c-${cat}${lit ? ' on' : ''}" style="${area}">${lab}</span>`;
+  }
+  const lbl = en ? 'Steno keys for ' + en.text + ': ' + en.stroke : 'Steno keyboard';
+  return `<div class="kb${o.sm ? ' sm' : ''}${o.right ? ' r' : ''}${o.hide ? ' hid' : ''}" role="img" aria-label="${esc(lbl)}">${h}</div>`;
+}
+function strokeHTML(en) {
+  const p = en.parts, m = en.mode, out = [];
+  const add = (ch, id) => out.push(`<span class="s c-${keyCat(id, m)}">${ch}</span>`);
+  for (const ch of p.L + p.v1) add(ch, ch);
+  if (p.st) add('*', '*L');
+  for (const ch of p.v2) add(ch, ch);
+  if (!(p.v1 || p.st || p.v2) && (p.f + p.e)) out.push('<span class="mu">-</span>');
+  if (p.f) add('F', '-F');
+  for (const ch of p.e) add(ch, '-' + ch);
+  return out.join('');
+}
+const wordsHTML = (en, words) => en.words.map((w, i) => `<span class="w cat c-${w.cat}">${esc(words ? words[i] : w.w)}</span>`).join(' ');
+const partsHTML = en => { const seen = new Set(); return en.words.filter(w => !seen.has(w.cat) && seen.add(w.cat)).map(w => `<span class="c-${w.cat}">${CATS.find(c => c[0] === w.cat)[1]}</span>`).join(''); };
+$('#legend').innerHTML = CATS.map(([k, n]) => `<span class="c-${k}"><i></i>${n}</span>`).join('');
+
+/* ---------- phrase index ---------- */
+let IDX = null; const ECACHE = new Map();
+const entry = s => { if (!ECACHE.has(s)) ECACHE.set(s, JP.parse(s)); return ECACHE.get(s); };
+function bestStroke(arr) {
+  const list = (typeof arr === 'string' ? [arr] : arr).map(entry).filter(Boolean);
+  list.sort((a, b) => ((a.mode !== prefs.pref) - (b.mode !== prefs.pref)) || (a.stroke.length - b.stroke.length));
+  return list;
+}
+function buildIndex(done) {
+  const m = new Map(), g = JP.all(); let n = 0;
+  const step = () => {
+    const t = performance.now();
+    while (performance.now() - t < 28) {
+      const x = g.next();
+      if (x.done) { IDX = m; $('#ix').textContent = m.size.toLocaleString() + ' phrases in the dictionary'; done(); return; }
+      const k = x.value.text.toLowerCase(), a = m.get(k);
+      if (a === undefined) m.set(k, x.value.stroke); else if (typeof a === 'string') m.set(k, [a, x.value.stroke]); else a.push(x.value.stroke);
+      n++;
+    }
+    $('#ix').textContent = 'Loading the phrase dictionary, ' + Math.round(n / 1737.84) + '%';
+    setTimeout(step, 0);
+  };
+  step();
+}
+
+/* ---------- segmenting text ---------- */
+const norm = w => w.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9']/g, '');
+function segment(text) {
+  const toks = text.match(/[A-Za-z0-9’']+|[^A-Za-z0-9’']+/g) || [];
+  const words = [], seps = []; let pend = '';
+  for (const t of toks) { if (/[A-Za-z0-9]/.test(t)) { seps.push(pend); pend = ''; words.push(t); } else pend += t; }
+  const n = words.length, best = new Array(n + 1).fill(0), ch = new Array(n).fill(null);
+  for (let i = n - 1; i >= 0; i--) {
+    best[i] = best[i + 1] + 1; ch[i] = null;
+    if (!IDX) continue;
+    for (let L = Math.min(7, n - i); L >= +prefs.minw; L--) {
+      let ok = true; for (let j = 1; j < L; j++) if (!/^[ \t]+$/.test(seps[i + j])) { ok = false; break; }
+      if (!ok) continue;
+      const s = IDX.get(words.slice(i, i + L).map(norm).join(' ')); if (!s) continue;
+      const en = bestStroke(s)[0]; if (!en) continue;
+      const pen = /^(STKPWHR|STWR)/.test(en.stroke) ? .1 : 0;
+      const c = 1 - .001 * L + pen + best[i + L];
+      if (c < best[i] - 1e-9) { best[i] = c; ch[i] = {L, en, all:bestStroke(s)}; }
+    }
+  }
+  const items = []; let i = 0;
+  while (i < n) {
+    if (seps[i]) items.push({sep:seps[i]});
+    if (ch[i]) { const {L, en, all} = ch[i]; items.push({words:words.slice(i, i + L), en, all}); i += L; }
+    else { items.push({words:[words[i]], en:null}); i++; }
+  }
+  if (pend) items.push({sep:pend});
+  return items;
+}
+
+/* ---------- practice session ---------- */
+const SAMPLE = "I think that you want to come with us, but if you have seen the house, you know that it is not cheap. When I was there, they didn't want to go in. We will try to find a better one, and if I can, I will call you. She has been looking for weeks, and she still doesn't know what to do.";
+let userText = store.get('text', SAMPLE);
+let S = null, ST = null, inspect = null, drillCfg = store.get('lastDrill', null), drillTitle = store.get('lastDrillTitle', 'Custom drill'), lessonId = null;
+let misses = store.get('misses', {}), progress = store.get('progress', {});
+const tw = $('#tw'), inp = $('#inp');
+
+function makeSession(items, meta) {
+  const target = [], segs = [];
+  items.forEach(it => { if (it.sep !== undefined) return; const si = segs.length; const wi = [];
+    it.words.forEach(w => { wi.push(target.length); target.push({raw:w, n:norm(w), seg:si}); }); segs.push({en:it.en, all:it.all || (it.en ? [it.en] : []), wi, words:it.words}); it.si = si; });
+  S = {items, target, segs, ...meta};
+  resetRun();
+}
+function resetRun() {
+  ST = {t0:0, ctime:[], status:[], pos:0, judged:{}, slip:new Set(), peek:new Set(), ok:0, bad:0};
+  inspect = null; inp.value = ''; renderText(); update(); $('#done').hidden = true; $('#typecard').hidden = false;
+}
+function renderText() {
+  tw.classList.toggle('drill', S.kind === 'drill');
+  let wi = 0;
+  tw.innerHTML = S.items.map(it => {
+    if (it.sep !== undefined) return esc(S.kind === 'drill' ? '  ' : it.sep);
+    const ws = it.words.map((w, j) => { const c = it.en ? ` cat c-${it.en.words[j].cat}` : ''; return `<span class="w${c}" data-w="${wi++}">${esc(w)}</span>`; }).join(' ');
+    return it.en ? `<span class="ph" data-s="${it.si}" title="${esc(it.en.stroke)}">${ws}</span>` : ws;
+  }).join('');
+  S.wEls = [...tw.querySelectorAll('.w')]; S.pEls = {}; tw.querySelectorAll('.ph').forEach(e => S.pEls[e.dataset.s] = e);
+  const np = S.segs.filter(s => s.en).length;
+  $('#p-kind').textContent = S.kind === 'drill' ? (lessonId ? 'Lesson' : 'Drill') : 'Your text';
+  $('#p-title').textContent = S.title;
+}
+tw.addEventListener('click', e => { const p = e.target.closest('.ph'); if (!p) return; const si = +p.dataset.s; inspect = inspect === si ? null : si; update(); });
+
+function evaluate(now) {
+  const v = inp.value, tw_ = v.split(/\s+/).map(norm).filter(Boolean), endSp = /\s$/.test(v), T = S.target;
+  const n = Math.min(tw_.length, T.length); let pos = 0, ok = 0, bad = 0;
+  ST.curBad = false;
+  for (let i = 0; i < T.length; i++) {
+    if (i >= n) { ST.status[i] = ''; ST.ctime[i] = null; continue; }
+    const complete = i < tw_.length - 1 || endSp || tw_[i] === T[i].n;
+    if (complete) { const good = tw_[i] === T[i].n; ST.status[i] = good ? 'ok' : 'bad'; good ? ok++ : bad++; if (ST.ctime[i] == null) ST.ctime[i] = now; pos = i + 1; if (!good) ST.slip.add(T[i].seg); }
+    else { ST.status[i] = T[i].n.startsWith(tw_[i]) ? 'cur' : 'badcur'; ST.ctime[i] = null; if (ST.status[i] === 'badcur') { ST.curBad = true; ST.slip.add(T[i].seg); } }
+  }
+  ST.pos = pos; ST.ok = ok; ST.bad = bad;
+  // judge finished phrases
+  S.segs.forEach((sg, si) => {
+    if (!sg.en || ST.judged[si] || sg.wi[sg.wi.length - 1] >= pos) return;
+    const anyBad = sg.wi.some(i => ST.status[i] !== 'ok');
+    const ts = sg.wi.map(i => ST.ctime[i]), span = Math.max(...ts) - Math.min(...ts);
+    const res = anyBad ? 'wrong' : (span <= 120 ? 'phrased' : 'worded');
+    ST.judged[si] = res;
+    if (res !== 'phrased') addMiss(sg.en, res);
+  });
+}
+function addMiss(en, why) {
+  const m = misses[en.stroke] || {text:en.text, n:0, wrong:0, worded:0};
+  m.n++; m[why]++; m.last = Date.now(); misses[en.stroke] = m; store.set('misses', misses); missBadge();
+}
+function update(fromInput, demo) {
+  const now = performance.now();
+  if (fromInput) { if (!ST.t0) ST.t0 = now; inspect = null; evaluate(now); }
+  const T = S.target, pos = ST.pos, curSeg = pos < T.length ? T[pos].seg : -1;
+  S.wEls.forEach((el, i) => {
+    const st = ST.status[i];
+    el.classList.toggle('done', st === 'ok');
+    el.classList.toggle('bad', st === 'bad');
+    el.classList.toggle('now', i === pos);
+    el.classList.toggle('badcur', i === pos && st === 'badcur');
+  });
+  for (const k in S.pEls) { S.pEls[k].classList.toggle('cur', +k === curSeg); S.pEls[k].classList.toggle('insp', +k === inspect); }
+  const el = S.wEls[Math.min(pos, S.wEls.length - 1)];
+  if (el && fromInput) { const top = el.offsetTop - tw.offsetTop; if (top < tw.scrollTop + 10 || top > tw.scrollTop + tw.clientHeight - 60) tw.scrollTop = Math.max(0, top - 50); }
+  // stats
+  const mins = ST.t0 ? (now - ST.t0) / 60000 : 0;
+  $('#s-wpm').textContent = mins > 0.05 ? Math.round(ST.ok / mins) : 0;
+  $('#s-acc').textContent = (ST.ok + ST.bad) ? Math.round(100 * ST.ok / (ST.ok + ST.bad)) + '%' : '100%';
+  const judged = Object.values(ST.judged), total = S.segs.filter(s => s.en).length;
+  $('#s-ph').textContent = judged.filter(x => x === 'phrased').length + ' of ' + total;
+  $('#s-bar').style.width = (100 * pos / Math.max(1, T.length)) + '%';
+  showKey(inspect != null ? inspect : curSeg, inspect != null);
+  if (fromInput && pos >= T.length && T.length) finish();
+}
+function showKey(si, insp) {
+  const sg = S.segs[si], en = sg && sg.en;
+  const hidden = !insp && en && (prefs.hint === 'off' || (prefs.hint === 'after' && !ST.slip.has(si) && !ST.peek.has(si)));
+  $('#k-lbl').textContent = insp ? 'Looking at' : (si < 0 ? 'All done' : 'Next phrase');
+  if (!en) {
+    $('#k-words').innerHTML = sg ? `<span class="w">${esc(sg.words.join(' '))}</span>` : '';
+    $('#k-strk').innerHTML = ''; $('#k-alts').innerHTML = ''; $('#k-parts').innerHTML = '';
+    $('#k-cap').textContent = sg ? 'Not part of Jeff\'s phrasing. Write it the usual way.' : '';
+    $('#k-kb').innerHTML = kb(null);
+    return;
+  }
+  $('#k-words').innerHTML = wordsHTML(en, sg.words);
+  $('#k-strk').innerHTML = hidden ? '<span class="mu">? ? ?</span>' : strokeHTML(en);
+  const alts = sg.all.filter(x => x.stroke !== en.stroke).slice(0, 3);
+  $('#k-alts').innerHTML = !hidden && alts.length ? 'Also: ' + alts.map(a => `<code>${esc(a.stroke)}</code>`).join(', ') : '';
+  $('#k-parts').innerHTML = hidden ? '' : partsHTML(en);
+  $('#k-cap').innerHTML = hidden ? (prefs.hint === 'off' ? 'Hints are off.' : 'The stroke shows after a slip. <br><button class="b" id="peek">Peek</button>') : (en.mode === 'simple' ? 'Simple mode stroke' : 'Full mode stroke') + (insp ? '. Click the phrase again to go back.' : '');
+  $('#k-kb').innerHTML = kb(en, {hide:hidden});
+  const pk = $('#peek'); if (pk) pk.onclick = () => { ST.peek.add(si); update(); };
+}
+inp.addEventListener('input', () => update(true));
+$('#b-demo').onclick = () => {
+  if (!S || ST.pos >= S.target.length) return;
+  const T = S.target, seg = S.segs[T[ST.pos].seg];
+  let v = inp.value.replace(/\S+$/, m => (T[ST.pos] && T[ST.pos].n.startsWith(norm(m))) ? '' : m);
+  v = v.replace(/\s*$/, v.trim() ? ' ' : '') + seg.wi.filter(i => i >= ST.pos).map(i => T[i].raw).join(' ');
+  inp.value = v; update(true); inp.focus();
+};
+function finish() {
+  const total = S.segs.filter(s => s.en).length, phr = Object.values(ST.judged).filter(x => x === 'phrased').length;
+  const acc = (ST.ok + ST.bad) ? Math.round(100 * ST.ok / (ST.ok + ST.bad)) : 100;
+  const mins = (performance.now() - ST.t0) / 60000, wpm = mins > 0 ? Math.round(ST.ok / mins) : 0;
+  const missed = S.segs.filter((s, i) => s.en && ST.judged[i] && ST.judged[i] !== 'phrased');
+  let next = '';
+  if (lessonId) {
+    const p = progress[lessonId] || {best:0, runs:0}; p.best = Math.max(p.best, acc); p.runs++; p.done = p.done || acc >= 90; progress[lessonId] = p; store.set('progress', progress);
+    const li = LESSONS.findIndex(l => l.id === lessonId); if (li >= 0 && li < LESSONS.length - 1) next = `<button class="b pri" id="r-next">Next lesson: ${esc(LESSONS[li + 1].t)}</button>`;
+  }
+  $('#done').innerHTML = `<h2>Finished${lessonId ? '. ' + esc(S.title) : ''}</h2>
+    <div class="big"><div><b>${acc}%</b><span>accuracy</span></div><div><b>${wpm}</b><span>words per minute</span></div><div><b>${phr} of ${total}</b><span>phrases in one stroke</span></div></div>
+    ${missed.length ? `<h3>To work on</h3><div class="chips" style="margin-bottom:16px">${missed.map(s => `<span class="chip">${esc(s.en.text)} <code>${esc(s.en.stroke)}</code></span>`).join('')}</div>` : '<p class="mu" style="margin-bottom:16px">Every phrase landed in one stroke.</p>'}
+    <div class="row2">${next}<button class="b${next ? '' : ' pri'}" id="r-again">Go again</button>${missed.length ? '<button class="b" id="r-miss">Drill these misses</button>' : ''}</div>`;
+  $('#done').hidden = false; $('#typecard').hidden = true;
+  $('#r-again').onclick = () => S.kind === 'drill' && !S.fixed ? newDrill() : resetRun();
+  if ($('#r-next')) $('#r-next').onclick = () => startLesson(LESSONS[LESSONS.findIndex(l => l.id === lessonId) + 1]);
+  if ($('#r-miss')) $('#r-miss').onclick = () => startFixed(missed.map(s => s.en), 'Misses from this run');
+}
+
+/* ---------- sources ---------- */
+function setSource(kind) {
+  $('#src-text').setAttribute('aria-pressed', kind === 'text'); $('#src-drill').setAttribute('aria-pressed', kind === 'drill');
+  $('#b-edit').hidden = kind !== 'text'; $('#b-new').hidden = kind !== 'drill';
+  $('#edit').hidden = true; tw.hidden = false;
+}
+function loadText() { lessonId = null; setSource('text'); makeSession(segment(userText), {kind:'text', title:'Practice'}); }
+function drillItems(list) { const it = []; list.forEach((en, i) => { if (i) it.push({sep:' '}); it.push({words:en.words.map(w => w.w), en, all:[en]}); }); return it; }
+function newDrill() {
+  if (!drillCfg) drillCfg = LESSONS[0].c;
+  setSource('drill'); makeSession(drillItems(genDrill(drillCfg)), {kind:'drill', title:drillTitle});
+}
+function startLesson(l) { lessonId = l.id; drillCfg = l.c; drillTitle = l.t; go('practice'); newDrill(); }
+function startDrill(cfg, title) { lessonId = null; drillCfg = cfg; drillTitle = title; store.set('lastDrill', cfg); store.set('lastDrillTitle', title); go('practice'); newDrill(); }
+function startFixed(list, title) {
+  lessonId = null; go('practice'); setSource('drill');
+  const shuffled = list.concat(list).sort(() => Math.random() - .5);
+  makeSession(drillItems(shuffled), {kind:'drill', title, fixed:true});
+}
+$('#src-text').onclick = loadText;
+$('#src-drill').onclick = () => { lessonId = null; newDrill(); };
+$('#b-new').onclick = newDrill;
+$('#b-restart').onclick = resetRun;
+$('#b-edit').onclick = () => { $('#ta').value = userText; $('#edit').hidden = false; tw.hidden = true; $('#ta').focus(); };
+$('#b-cancel').onclick = () => { $('#edit').hidden = true; tw.hidden = false; };
+$('#b-apply').onclick = () => { userText = $('#ta').value.trim() || SAMPLE; store.set('text', userText); loadText(); };
+
+/* ---------- lessons view ---------- */
+function renderLessons() {
+  const doneN = LESSONS.filter(l => progress[l.id] && progress[l.id].done).length;
+  $('#l-prog').innerHTML = `${doneN} of ${LESSONS.length} lessons passed. A lesson counts as passed at 90% accuracy.<span class="plan">${LESSONS.map(l => `<i class="${progress[l.id] && progress[l.id].done ? 'on' : ''}"></i>`).join('')}</span>`;
+  $('#les-grid').innerHTML = LESSONS.map((l, i) => {
+    const en = entry(l.ex), p = progress[l.id];
+    return `<article class="card les"><div class="top"><span class="no">Lesson ${i + 1}</span>${p ? `<span class="st">${p.done ? 'Passed' : 'Tried'} · best ${p.best}%</span>` : ''}</div>
+      <h3 style="font-size:19px;margin:0">${esc(l.t)}</h3><p>${esc(l.d)}</p>
+      ${en ? kb(en, {sm:true}) + `<div class="ex">${wordsHTML(en)}</div>` : ''}
+      <div class="foot">${en ? `<code>${esc(en.stroke)}</code>` : '<span></span>'}<button class="b pri" data-l="${i}">${p ? 'Practice again' : 'Start'}</button></div></article>`;
+  }).join('');
+}
+$('#les-grid').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) startLesson(LESSONS[+b.dataset.l]); });
+
+/* ---------- drill builder ---------- */
+let dcfg = store.get('builder', {...base, simple:true, full:true, sst:['STHA','STPA','SWH'], pro:['EU','U','*U'], have:true, fst:['SWR','KPWR','TWR'], aux:['','A','AO'], str:['','F'], verbs:['P','PB','PBG','G','BLG','RPG'], suffix:true, count:20});
+const tgl = (name, list, sel, cat, fmt) => `<div class="tg c-${cat}">${list.map(([k, lab], i) => `<input type="checkbox" id="${name}${i}" data-g="${name}" value="${esc(k)}"${sel.includes(k) ? ' checked' : ''}><label for="${name}${i}">${esc(lab)}${fmt !== false ? ` <code>${esc(k || '·')}</code>` : ''}</label>`).join('')}</div>`;
+function renderBuilder() {
+  const c = dcfg;
+  $('#dform').innerHTML = `
+  <fieldset><legend>Which system</legend><div class="tg"><input type="checkbox" id="m-s" data-b="simple"${c.simple ? ' checked' : ''}><label for="m-s">Simple mode</label><input type="checkbox" id="m-f" data-b="full"${c.full ? ' checked' : ''}><label for="m-f">Full mode</label></div></fieldset>
+  <div ${c.simple ? '' : 'hidden'}>
+  <fieldset><legend>Simple starters <small>left hand</small><button class="lnk" data-all="sst">All</button></legend>${tgl('sst', SIMPLE_ST.map(([k, w]) => [k, w]), c.sst, 'starter')}</fieldset>
+  <fieldset><legend>Pronouns <small>thumbs and asterisk</small><button class="lnk" data-all="pro">All</button></legend>${tgl('pro', PRONOUNS, c.pro, 'pronoun')}</fieldset>
+  <fieldset><legend>Have</legend><div class="tg c-structure"><input type="checkbox" id="m-h" data-b="have"${c.have ? ' checked' : ''}><label for="m-h">Mix in have <code>F</code></label></div></fieldset>
+  </div>
+  <div ${c.full ? '' : 'hidden'}>
+  <fieldset><legend>Full starters <small>subjects</small><button class="lnk" data-all="fst">All</button></legend>${tgl('fst', FULL_ST, c.fst, 'starter')}</fieldset>
+  <fieldset><legend>Aux verbs</legend>${tgl('aux', AUX, c.aux, 'aux')}</fieldset>
+  <fieldset><legend>Structures<button class="lnk" data-all="str">All</button></legend>${tgl('str', STRUCTS, c.str, 'structure')}
+    <div class="tg c-not" style="margin-top:8px"><input type="checkbox" id="m-n" data-b="neg"${c.neg ? ' checked' : ''}><label for="m-n">Mix in not <code>*</code></label></div></fieldset>
+  </div>
+  <fieldset><legend>Verbs <small>${c.verbs.length} picked</small><button class="lnk" data-all="verbs">All</button><button class="lnk" data-none="verbs" style="margin-left:0">None</button></legend>${tgl('verbs', VERBS.map(v => [v[0], v[1]]), c.verbs, 'verb', false)}</fieldset>
+  <fieldset><legend>Verb endings</legend><div class="tg c-verb"><input type="checkbox" id="m-t" data-b="suffix"${c.suffix ? ' checked' : ''}><label for="m-t">Extra word: to, that, a <code>T</code></label><input type="checkbox" id="m-d" data-b="past"${c.past ? ' checked' : ''}><label for="m-d">Past tense <code>D</code></label></div></fieldset>
+  <fieldset style="margin:0"><legend><label for="m-c">Length</label><small id="m-cv">${c.count} phrases</small></legend><input type="range" id="m-c" min="8" max="60" step="2" value="${c.count}"></fieldset>`;
+  renderPreview();
+}
+function renderPreview() {
+  const ok = dcfg.simple || dcfg.full;
+  const list = ok ? genDrill({...dcfg, count:5}) : [];
+  $('#d-prev').innerHTML = list.length ? list.map(en => `<div class="row"><span>${wordsHTML(en)}</span><code>${esc(en.stroke)}</code></div>`).join('') : '<p class="mu">Pick at least one system and some verbs.</p>';
+  $('#d-start').disabled = !list.length;
+}
+$('#dform').addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.b) { dcfg[t.dataset.b] = t.checked; if (t.dataset.b === 'simple' || t.dataset.b === 'full') { store.set('builder', dcfg); renderBuilder(); return; } }
+  else if (t.dataset.g) { const g = t.dataset.g; dcfg[g] = [...$('#dform').querySelectorAll(`[data-g="${g}"]:checked`)].map(x => x.value); }
+  store.set('builder', dcfg); renderPreview();
+  if (t.dataset.g === 'verbs') { const f = t.closest('fieldset').querySelector('legend small'); f.textContent = dcfg.verbs.length + ' picked'; }
+});
+$('#dform').addEventListener('input', e => { if (e.target.id === 'm-c') { dcfg.count = +e.target.value; $('#m-cv').textContent = dcfg.count + ' phrases'; store.set('builder', dcfg); } });
+$('#dform').addEventListener('click', e => {
+  const a = e.target.closest('[data-all],[data-none]'); if (!a) return;
+  const g = a.dataset.all || a.dataset.none, src = {sst:SIMPLE_ST, pro:PRONOUNS, fst:FULL_ST, str:STRUCTS, verbs:VERBS}[g];
+  dcfg[g] = a.dataset.all ? src.map(x => x[0]) : []; store.set('builder', dcfg); renderBuilder();
+});
+$('#d-shuffle').onclick = renderPreview;
+$('#d-start').onclick = () => startDrill({...dcfg}, $('#d-name').value.trim() || 'Custom drill');
+let saved = store.get('saved', []);
+function renderSaved() {
+  $('#d-saved').innerHTML = saved.length ? saved.map((s, i) => `<div class="row"><span>${esc(s.name)} <span class="mu" style="font-size:13px">· ${s.cfg.count} phrases</span></span><span class="row2"><button class="b" data-run="${i}">Start</button><button class="b ghost" data-edit="${i}">Edit</button><button class="b ghost" data-del="${i}" aria-label="Delete ${esc(s.name)}">Delete</button></span></div>`).join('') : '<p class="mu" style="font-size:15px">Saved drills show up here so you can come back to them.</p>';
+}
+$('#d-save').onclick = () => { const name = $('#d-name').value.trim() || 'Drill ' + (saved.length + 1); const i = saved.findIndex(s => s.name === name); const rec = {name, cfg:{...dcfg}}; i >= 0 ? saved[i] = rec : saved.push(rec); store.set('saved', saved); renderSaved(); };
+$('#d-saved').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.run) { const s = saved[+b.dataset.run]; startDrill({...s.cfg}, s.name); }
+  if (b.dataset.edit) { const s = saved[+b.dataset.edit]; dcfg = {...base, ...s.cfg}; $('#d-name').value = s.name; renderBuilder(); }
+  if (b.dataset.del) { saved.splice(+b.dataset.del, 1); store.set('saved', saved); renderSaved(); }
+});
+
+/* ---------- misses view ---------- */
+function missBadge() { const n = Object.keys(misses).length, b = $('#miss-n'); b.hidden = !n; b.textContent = n; }
+function topMisses() { return Object.entries(misses).sort((a, b) => b[1].n - a[1].n || b[1].last - a[1].last); }
+function renderMisses() {
+  const list = topMisses();
+  $('#m-go').disabled = !list.length; $('#m-clear').disabled = !list.length;
+  $('#m-list').innerHTML = list.length ? list.map(([s, m]) => { const en = entry(s); if (!en) return '';
+    const why = [m.worded ? `written word by word ${m.worded}×` : '', m.wrong ? `wrong word ${m.wrong}×` : ''].filter(Boolean).join(', ');
+    return `<div class="mrow"><div><div style="font-size:18px">${wordsHTML(en)}</div><div class="why"><code>${esc(s)}</code> · ${why}</div></div>${kb(en, {sm:true})}<div class="cnt" aria-label="${m.n} misses">${m.n}</div></div>`; }).join('')
+    : '<div class="empty"><b>Nothing missed yet</b>Phrases you get wrong, or write one word at a time instead of in one stroke, collect here so you can drill them.</div>';
+}
+$('#m-go').onclick = () => startFixed(topMisses().slice(0, 12).map(([s]) => entry(s)).filter(Boolean), 'Your top misses');
+$('#m-clear').onclick = function () { if (this.dataset.sure) { misses = {}; store.set('misses', misses); missBadge(); renderMisses(); delete this.dataset.sure; this.textContent = 'Clear list'; } else { this.dataset.sure = 1; this.textContent = 'Click again to clear'; } };
+
+/* ---------- reference ---------- */
+function showRef(en) {
+  if (!en) { $('#r-words').innerHTML = '<span class="mu" style="font-size:16px;font-weight:400">No match yet</span>'; $('#r-strk').innerHTML = ''; $('#r-parts').innerHTML = ''; $('#r-kb').innerHTML = kb(null); return; }
+  $('#r-words').innerHTML = wordsHTML(en); $('#r-strk').innerHTML = strokeHTML(en); $('#r-parts').innerHTML = partsHTML(en); $('#r-kb').innerHTML = kb(en);
+}
+let refList = [];
+function search() {
+  const q = $('#q').value.trim(), qn = q.toLowerCase().replace(/\s+/g, ' ');
+  refList = [];
+  if (q) {
+    const st = /^[STKPWHRAO*EUFBLGDZ-]+$/i.test(q) && entry(q.toUpperCase()); if (st) refList.push(st);
+    if (IDX && qn.length >= 2) {
+      const ex = IDX.get(qn); if (ex) refList.push(...bestStroke(ex));
+      if (refList.length < 40) for (const [k, v] of IDX) { if (k !== qn && k.startsWith(qn)) { refList.push(bestStroke(v)[0]); if (refList.length >= 40) break; } }
+    }
+  }
+  refList = refList.filter((x, i, a) => x && a.findIndex(y => y.stroke === x.stroke) === i);
+  $('#r-res').innerHTML = refList.map((en, i) => `<button data-r="${i}"${i ? '' : ' aria-pressed="true"'}><span>${wordsHTML(en)}</span><code>${esc(en.stroke)}</code></button>`).join('') || (q ? '<p class="mu" style="padding:8px">No phrase starts with that. Jeff\'s phrases use full forms, so try <i>I am</i> rather than <i>I\'m</i>.</p>' : '');
+  showRef(refList[0] || (q ? null : entry('STPAUPT')));
+}
+$('#q').addEventListener('input', search);
+$('#r-res').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; $('#r-res').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); showRef(refList[+b.dataset.r]); });
+$('#verbs').innerHTML = VERBS.map(([k, n, s]) => { const fake = {mode:'full', parts:{L:'', v1:'', st:'', v2:'', f:'', e:k}}; return `<button data-v="${k}">${kb(fake, {sm:true, right:true})}<b>${esc(n)}</b><small>${esc(k)}${s ? ' · T: ' + esc(s) : ''}</small></button>`; }).join('');
+$('#verbs').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; const en = JP.lookup('SWR', '', '', '', '', b.dataset.v); $('#q').value = en.stroke; search(); $('#q').scrollIntoView({block:'center'}); });
+
+/* ---------- settings ---------- */
+function renderColors() {
+  $('#colors').innerHTML = CATS.map(([k, n]) => `<label><input type="color" data-c="${k}" value="${prefs.colors[k] || DEF_COLORS[k]}">${n}</label>`).join('');
+}
+$('#colors').addEventListener('input', e => { const k = e.target.dataset.c; if (!k) return; prefs.colors[k] = e.target.value; applyColors(); savePrefs(); });
+$('#c-reset').onclick = () => { prefs.colors = {...DEF_COLORS}; applyColors(); savePrefs(); renderColors(); };
+document.querySelectorAll('input[name=hint]').forEach(r => { r.checked = r.value === prefs.hint; r.onchange = () => { prefs.hint = r.value; savePrefs(); update(); }; });
+document.querySelectorAll('input[name=minw]').forEach(r => { r.checked = +r.value === +prefs.minw; r.onchange = () => { prefs.minw = +r.value; savePrefs(); if (S && S.kind === 'text') loadText(); }; });
+document.querySelectorAll('input[name=pref]').forEach(r => { r.checked = r.value === prefs.pref; r.onchange = () => { prefs.pref = r.value; savePrefs(); if (S && S.kind === 'text') loadText(); }; });
+$('#p-reset').onclick = function () { if (this.dataset.sure) { misses = {}; progress = {}; store.set('misses', misses); store.set('progress', progress); missBadge(); delete this.dataset.sure; this.textContent = 'Cleared'; } else { this.dataset.sure = 1; this.textContent = 'Click again to clear everything'; } };
+
+/* ---------- shell ---------- */
+const app = $('#app');
+function setCol(c) { prefs.col = c; app.classList.toggle('col', c); $('#tog').setAttribute('aria-expanded', !c); $('#tog').setAttribute('aria-label', c ? 'Expand menu' : 'Collapse menu'); }
+const narrow = () => matchMedia('(max-width:760px)').matches;
+$('#tog').onclick = () => { if (narrow()) { app.classList.toggle('open'); $('#tog').setAttribute('aria-expanded', app.classList.contains('open')); return; } setCol(!prefs.col); savePrefs(); };
+$('#nav').addEventListener('click', () => app.classList.remove('open'));
+setCol(prefs.col);
+const VIEWS = ['practice','lessons','drills','missed','reference','prefs'];
+function go(v) { if (location.hash.slice(1) !== v) history.replaceState(null, '', '#' + v); route(); }
+function route() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'practice';
+  if (route.v !== v) { scrollTo(0, 0); route.v = v; }
+  VIEWS.forEach(x => $('#v-' + x).hidden = x !== v);
+  document.querySelectorAll('.nav').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (v === 'lessons') renderLessons();
+  if (v === 'missed') renderMisses();
+  if (v === 'drills') { renderBuilder(); renderSaved(); }
+  if (v === 'reference') search();
+  if (v === 'prefs') renderColors();
+}
+addEventListener('hashchange', route);
+missBadge();
+loadText(); route();
+$('#ix').textContent = 'Loading the phrase dictionary';
+buildIndex(() => { if (S.kind === 'text' && !ST.t0) loadText(); if (!$('#v-reference').hidden) search(); });
+}
+</script>
+</body>
+</html>
