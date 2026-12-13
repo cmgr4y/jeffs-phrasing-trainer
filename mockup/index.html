@@ -128,6 +128,11 @@ textarea{width:100%;min-height:220px;background:var(--bg);border:1px solid var(-
 .les .foot code{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--mu)}
 .unit h2{font-size:24px;margin:0 0 6px}.unit>p{margin-bottom:16px;max-width:70ch}
 .notes summary{cursor:pointer;font-weight:600;min-height:28px}.notes ul{margin:10px 0 0;padding-left:20px;color:var(--mu)}.notes li{margin:4px 0}
+.w.cat.held{border-style:dashed;border-color:color-mix(in srgb,var(--c) 40%,transparent);color:var(--mu)}
+.k.on.held{background:color-mix(in srgb,var(--c) 46%,#1b1e25);color:#eceef3;border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+.pd select{width:100%;min-height:44px;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:0 12px;font-size:16px}
+.pd .hand{font-size:13px;color:var(--mu)}
+.pd .opts{display:flex;flex-wrap:wrap;gap:6px}
 .plan{display:flex;gap:4px;margin-top:4px}
 .plan i{flex:1;height:6px;border-radius:6px;background:var(--pn2)}
 .plan i.on{background:var(--ac)}
@@ -199,6 +204,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:44px}
   <nav id="nav" style="display:flex;flex-direction:column;gap:4px">
     <a class="nav" href="#practice" data-v="practice" title="Practice"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span class="lbl">Practice</span></a>
     <a class="nav" href="#lessons" data-v="lessons" title="Lessons"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span class="lbl">Lessons</span></a>
+    <a class="nav" href="#parts" data-v="parts" title="Part drills"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="8" height="14" rx="2"/><rect x="13.5" y="5" width="8" height="14" rx="2"/><path d="M17.5 9v6"/></svg><span class="lbl">Part drills</span></a>
     <a class="nav" href="#drills" data-v="drills" title="Custom drills"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="lbl">Custom drills</span></a>
     <a class="nav" href="#missed" data-v="missed" title="Missed phrases"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span class="lbl">Missed phrases</span><span class="n lbl" id="miss-n" hidden></span></a>
     <a class="nav" href="#reference" data-v="reference" title="Stroke lookup"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="lbl">Stroke lookup</span></a>
@@ -264,6 +270,12 @@ input[type=range]{width:100%;accent-color:var(--ac);height:44px}
 <section class="view" id="v-lessons" hidden aria-labelledby="l-title">
   <header class="vh"><div><p class="crumb">Guided plan</p><h1 id="l-title">Lessons</h1></div><p class="mu" id="l-prog" style="max-width:420px"></p></header>
   <div id="les-grid" style="display:flex;flex-direction:column;gap:36px"></div>
+</section>
+
+<!-- PART DRILLS -->
+<section class="view" id="v-parts" hidden aria-labelledby="pd-title">
+  <header class="vh"><div><p class="crumb">One hand at a time</p><h1 id="pd-title">Part drills</h1></div><p class="mu" style="max-width:460px">Each drill changes only one part of the phrase. The rest stays the same, so you can focus on what one hand is doing. You still write whole phrases, so Plover and Javelin output real words.</p></header>
+  <div class="grid" id="pd-grid"></div>
 </section>
 
 <!-- DRILLS -->
@@ -571,8 +583,9 @@ function kb(en, o = {}) {
     if (o.right && id[0] !== '-') continue;
     const c = o.right ? c0 - 7 : c0;
     const cat = keyCat(id, mode), area = `grid-row:${r}${rs ? ' / span ' + rs : ''};grid-column:${c}`, lit = on.has(id) && !o.hide;
-    if (lit) h += `<i class="sh c-${cat}" style="${area}"></i>`;
-    h += `<span class="k c-${cat}${lit ? ' on' : ''}" style="${area}">${lab}</span>`;
+    const held = lit && o.focus && !o.focus.includes(cat);
+    if (lit && !held) h += `<i class="sh c-${cat}" style="${area}"></i>`;
+    h += `<span class="k c-${cat}${lit ? ' on' : ''}${held ? ' held' : ''}" style="${area}">${lab}</span>`;
   }
   const lbl = en ? 'Steno keys for ' + en.text + ': ' + en.stroke : 'Steno keyboard';
   return `<div class="kb${o.sm ? ' sm' : ''}${o.right ? ' r' : ''}${o.hide ? ' hid' : ''}" role="img" aria-label="${esc(lbl)}">${h}</div>`;
@@ -588,7 +601,7 @@ function strokeHTML(en) {
   for (const ch of p.e) add(ch, '-' + ch);
   return out.join('');
 }
-const wordsHTML = (en, words) => en.words.map((w, i) => `<span class="w cat c-${w.cat}">${esc(words ? words[i] : w.w)}</span>`).join(' ');
+const wordsHTML = (en, words, focus) => en.words.map((w, i) => `<span class="w cat c-${w.cat}${focus && !focus.includes(w.cat) ? ' held' : ''}">${esc(words ? words[i] : w.w)}</span>`).join(' ');
 const partsHTML = en => { const seen = new Set(); return en.words.filter(w => !seen.has(w.cat) && seen.add(w.cat)).map(w => `<span class="c-${w.cat}">${CATS.find(c => c[0] === w.cat)[1]}</span>`).join(''); };
 $('#legend').innerHTML = CATS.map(([k, n]) => `<span class="c-${k}"><i></i>${n}</span>`).join('');
 
@@ -670,7 +683,7 @@ function renderText() {
   let wi = 0;
   tw.innerHTML = S.items.map(it => {
     if (it.sep !== undefined) return esc(S.kind === 'drill' ? '  ' : it.sep);
-    const ws = it.words.map((w, j) => { const c = it.en ? ` cat c-${it.en.words[j].cat}` : ''; return `<span class="w${c}" data-w="${wi++}">${esc(w)}</span>`; }).join(' ');
+    const ws = it.words.map((w, j) => { const cc = it.en && it.en.words[j].cat, c = it.en ? ` cat c-${cc}${S.focus && !S.focus.includes(cc) ? ' held' : ''}` : ''; return `<span class="w${c}" data-w="${wi++}">${esc(w)}</span>`; }).join(' ');
     return it.en ? `<span class="ph" data-s="${it.si}" title="${esc(it.en.stroke)}">${ws}</span>` : ws;
   }).join('');
   S.wEls = [...tw.querySelectorAll('.w')]; S.pEls = {}; tw.querySelectorAll('.ph').forEach(e => S.pEls[e.dataset.s] = e);
@@ -678,8 +691,9 @@ function renderText() {
   $('#p-kind').textContent = S.kind === 'drill' ? (lessonId ? 'Lesson' : 'Drill') : 'Your text';
   $('#p-title').textContent = S.title;
   const L = lessonId && LESSONS.find(l => l.id === lessonId);
-  $('#notes').hidden = !L;
-  if (L) { $('#notes-t').textContent = 'About this lesson: ' + L.d; $('#notes-l').innerHTML = L.n.map(x => `<li>${esc(x)}</li>`).join(''); }
+  const nt = L ? ['About this lesson: ' + L.d, L.n] : S.notes;
+  $('#notes').hidden = !nt;
+  if (nt) { $('#notes-t').textContent = nt[0]; $('#notes-l').innerHTML = nt[1].map(x => `<li>${esc(x)}</li>`).join(''); }
 }
 tw.addEventListener('click', e => { const p = e.target.closest('.ph'); if (!p) return; const si = +p.dataset.s; inspect = inspect === si ? null : si; update(); });
 
@@ -743,13 +757,13 @@ function showKey(si, insp) {
     $('#k-kb').innerHTML = kb(null);
     return;
   }
-  $('#k-words').innerHTML = wordsHTML(en, sg.words);
+  $('#k-words').innerHTML = wordsHTML(en, sg.words, S.focus);
   $('#k-strk').innerHTML = hidden ? '<span class="mu">? ? ?</span>' : strokeHTML(en);
   const alts = sg.all.filter(x => x.stroke !== en.stroke).slice(0, 3);
   $('#k-alts').innerHTML = !hidden && alts.length ? 'Also: ' + alts.map(a => `<code>${esc(a.stroke)}</code>`).join(', ') : '';
   $('#k-parts').innerHTML = hidden ? '' : partsHTML(en);
-  $('#k-cap').innerHTML = hidden ? (prefs.hint === 'off' ? 'Hints are off.' : 'The stroke shows after a slip. <br><button class="b" id="peek">Peek</button>') : (en.mode === 'simple' ? 'Simple mode stroke' : 'Full mode stroke') + (insp ? '. Click the phrase again to go back.' : '');
-  $('#k-kb').innerHTML = kb(en, {hide:hidden});
+  $('#k-cap').innerHTML = hidden ? (prefs.hint === 'off' ? 'Hints are off.' : 'The stroke shows after a slip. <br><button class="b" id="peek">Peek</button>') : (en.mode === 'simple' ? 'Simple mode stroke' : 'Full mode stroke') + (S.focus ? '. Dimmed keys stay the same every time' : '') + (insp ? '. Click the phrase again to go back.' : '');
+  $('#k-kb').innerHTML = kb(en, {hide:hidden, focus:S.focus});
   const pk = $('#peek'); if (pk) pk.onclick = () => { ST.peek.add(si); update(); };
 }
 inp.addEventListener('input', () => update(true));
@@ -790,7 +804,9 @@ function loadText() { lessonId = null; setSource('text'); makeSession(segment(us
 function drillItems(list) { const it = []; list.forEach((en, i) => { if (i) it.push({sep:' '}); it.push({words:en.words.map(w => w.w), en, all:[en]}); }); return it; }
 function newDrill() {
   if (!drillCfg) drillCfg = LESSONS[0].c;
-  setSource('drill'); makeSession(drillItems(genDrill(drillCfg)), {kind:'drill', title:drillTitle});
+  setSource('drill');
+  if (drillCfg.part) { const P = PARTS[drillCfg.part]; makeSession(drillItems(partDrill(drillCfg)), {kind:'drill', title:drillTitle, focus:P.cats, notes:partNotes(drillCfg)}); return; }
+  makeSession(drillItems(genDrill(drillCfg)), {kind:'drill', title:drillTitle});
 }
 function startLesson(l) { lessonId = l.id; drillCfg = l.c; drillTitle = l.t; go('practice'); newDrill(); }
 function startDrill(cfg, title) { lessonId = null; drillCfg = cfg; drillTitle = title; store.set('lastDrill', cfg); store.set('lastDrillTitle', title); go('practice'); newDrill(); }
@@ -878,6 +894,68 @@ $('#d-saved').addEventListener('click', e => {
   if (b.dataset.del) { saved.splice(+b.dataset.del, 1); store.set('saved', saved); renderSaved(); }
 });
 
+/* ---------- part drills ---------- */
+const SETS = {every:['Everyday verbs', VA.concat(VB)], rest:['The rest of the verbs', VC], all:['All verbs', REG], aux:['Aux and special words', [...AUXV, ...SPECIAL]]};
+const blankP = {L:'', v1:'', st:'', v2:'', f:'', e:''};
+const PARTS = {
+  sst:{t:'Simple starters', hand:'Left hand', cats:['starter'], d:'that, if, when, what, where, who, why, but, for, and.', reg:{mode:'simple', parts:{...blankP, L:'STKPWHR', v1:'AO'}},
+    anchors:[['___ you want', {v2:'U', e:'P'}], ['___ I know', {v2:'EU', e:'PB'}], ['___ she thinks', {st:'*', v2:'E', e:'PBG'}]],
+    vary:() => SIMPLE_ST.map(([k, w]) => [{L:k.replace(/[AO]+$/, ''), v1:k.match(/[AO]*$/)[0]}, w])},
+  pro:{t:'Pronouns', hand:'Thumbs and asterisk', cats:['pronoun'], d:'I, you, he, she, it, we, they in simple phrasing.', reg:{mode:'simple', parts:{...blankP, st:'*', v2:'EU'}},
+    anchors:[['if ___ want', {L:'STP', v1:'A', e:'P'}], ['when ___ know', {L:'SWH', e:'PB'}], ['that ___ think', {L:'STH', v1:'A', e:'PBG'}]],
+    vary:() => PRONOUNS.map(([k, w]) => [{st:k.includes('*') ? '*' : '', v2:k.replace('*', '')}, w])},
+  fst:{t:'Full subjects', hand:'Left hand', cats:['starter'], d:'All thirteen full-mode subjects, including there, this, that and no subject.', reg:{mode:'full', parts:{...blankP, L:'STKPWHR'}},
+    anchors:[['___ want', {e:'P'}], ['___ know', {e:'PB'}], ['___ go', {e:'G'}], ['___ is / are', {e:'B'}]],
+    vary:() => FULL_ST.map(([k, w]) => [{L:k}, w])},
+  aux:{t:'Aux verbs and not', hand:'Left thumb and asterisk', cats:['aux','not'], d:'do, can, shall, will, with could, should, would and the not forms.', reg:{mode:'full', parts:{...blankP, v1:'AO', st:'*'}},
+    anchors:[['I ___ go', {L:'SWR', e:'G'}], ['he ___ know', {L:'KWHR', e:'PB'}], ['they ___ want', {L:'TWH', e:'P'}]],
+    opts:[['past','Past forms (D)'], ['neg','Not (*)']],
+    vary:o => { const out = []; for (const [a] of AUX) for (const p of o.past ? [0, 1] : [0]) for (const n of o.neg ? ['', '*'] : ['']) out.push([{v1:a, st:n, past:p}]); return out; }},
+  str:{t:'Structures', hand:'Right thumb, asterisk and F', cats:['structure','not'], d:'be, have, have been, still, never, just, questions, and their not forms.', reg:{mode:'full', parts:{...blankP, st:'*', v2:'EU', f:'F'}},
+    anchors:[['I ___ go', {L:'SWR', e:'G'}], ['she ___ know', {L:'SKWHR', e:'PB'}], ['they ___ want', {L:'TWH', e:'P'}]],
+    opts:[['neg','Not (*)']],
+    vary:o => { const out = []; for (const [k] of STRUCTS) for (const n of o.neg ? ['', '*'] : ['']) out.push([{st:n, v2:k.replace('F', ''), f:k.includes('F') ? 'F' : ''}]); return out; }},
+  verb:{t:'Verbs', hand:'Right hand', cats:['verb'], d:'The verb shapes on their own, with the left hand held still.', reg:{mode:'full', parts:{...blankP, e:'RPBLGTSDZ'}}, set:true,
+    anchors:[['I ___', {L:'SWR'}], ['if you ___', {L:'STP', v1:'A', v2:'U'}], ['he ___', {L:'KWHR'}], ['we ___', {L:'TWR'}]],
+    opts:[['suf','Extra word (T)'], ['past','Past tense (D)']],
+    vary:o => { const out = []; for (const v of SETS[o.set || 'every'][1]) { out.push([{e:v}]); if (o.suf && VMAP[v][2]) out.push([{e:endKey(v, true, false)}]); if (o.past && !NOPAST.has(v)) out.push([{e:endKey(v, false, true)}]); } return out; }},
+  end:{t:'Verb endings: T and D', hand:'Right ring and pinky fingers', cats:['verb'], d:'One verb at a time in all its forms: know, know that, knew, knew that.', reg:{mode:'full', parts:{...blankP, e:'TDZ'}}, set:true,
+    anchors:[['I ___', {L:'SWR'}], ['if you ___', {L:'STP', v1:'A', v2:'U'}], ['he ___', {L:'KWHR'}]],
+    vary:o => { const out = []; for (const v of SETS[o.set || 'every'][1]) { const ks = new Set([v, endKey(v, true, false), endKey(v, false, true), endKey(v, true, true)]); ks.forEach(k => out.push([{e:k}])); } return out; }, inOrder:true}
+};
+let pcfg = store.get('parts', {});
+const popt = k => (pcfg[k] = pcfg[k] || {anchor:0, past:false, neg:true, suf:false, set:'every'});
+function partDrill(c) {
+  const P = PARTS[c.part], o = c, vs = P.vary(o), list = [];
+  const anchorFor = () => P.anchors[o.anchor === 'mix' ? Math.floor(Math.random() * P.anchors.length) : +o.anchor][1];
+  const mk = v => { const a = anchorFor(), p = {...blankP, ...a, ...v[0]}; if (p.past) p.e = endKey(p.e, false, true); return JP.lookup(p.L, p.v1, p.st, p.v2, p.f, p.e); };
+  if (P.inOrder) {
+    const fams = []; let cur = []; vs.forEach(v => { const r = mk(v); if (!r) return; if (cur.length && VMAP[v[0].e] && cur.length) { fams.push(cur); cur = []; } cur.push(r); }); if (cur.length) fams.push(cur);
+    fams.sort(() => Math.random() - .5); fams.slice(0, 10).forEach(f => list.push(...f));
+    return list;
+  }
+  const good = vs.map(mk).filter(Boolean);
+  const n = Math.min(40, Math.max(16, good.length * 2));
+  let last = '';
+  while (list.length < n && good.length) { const pool = [...good].sort(() => Math.random() - .5); for (const r of pool) { if (list.length >= n) break; if (r.text !== last) { list.push(r); last = r.text; } } }
+  return list;
+}
+function partNotes(c) {
+  const P = PARTS[c.part], held = c.anchor === 'mix' ? 'The rest of the phrase changes too' : 'The rest of the phrase stays "' + P.anchors[+c.anchor][0].replace('___', '…') + '"';
+  return ['Part drill: ' + P.t + '. ' + P.hand + ' only.', [held + ', so only the ' + P.t.toLowerCase() + ' are outlined in full color.', 'On the keyboard, bright keys are the part you are drilling. Dimmed keys stay the same.']];
+}
+function renderParts() {
+  $('#pd-grid').innerHTML = Object.entries(PARTS).map(([k, P]) => { const o = popt(k);
+    return `<article class="card les pd"><span class="hand">${esc(P.hand)}</span><h3 style="font-size:19px;margin:0">${esc(P.t)}</h3><p>${esc(P.d)}</p>${kb(P.reg, {sm:true, focus:P.cats})}
+      <label class="crumb" for="pa-${k}" style="margin:0">Keep the rest as</label>
+      <select id="pa-${k}" data-p="${k}" data-k="anchor">${P.anchors.map((a, i) => `<option value="${i}"${String(o.anchor) === String(i) ? ' selected' : ''}>${esc(a[0])}</option>`).join('')}<option value="mix"${o.anchor === 'mix' ? ' selected' : ''}>Mix it up</option></select>
+      ${P.set ? `<label class="crumb" for="ps-${k}" style="margin:0">Verbs</label><select id="ps-${k}" data-p="${k}" data-k="set">${Object.entries(SETS).map(([sk, sv]) => `<option value="${sk}"${o.set === sk ? ' selected' : ''}>${esc(sv[0])} (${sv[1].length})</option>`).join('')}</select>` : ''}
+      ${P.opts ? `<div class="tg opts">${P.opts.map(([ok, ol]) => `<input type="checkbox" id="po-${k}-${ok}" data-p="${k}" data-k="${ok}"${o[ok] ? ' checked' : ''}><label for="po-${k}-${ok}">${esc(ol)}</label>`).join('')}</div>` : ''}
+      <div class="foot"><span></span><button class="b pri" data-pstart="${k}">Start</button></div></article>`; }).join('');
+}
+$('#pd-grid').addEventListener('change', e => { const t = e.target, k = t.dataset.p; if (!k) return; popt(k)[t.dataset.k] = t.type === 'checkbox' ? t.checked : t.value; store.set('parts', pcfg); });
+$('#pd-grid').addEventListener('click', e => { const b = e.target.closest('[data-pstart]'); if (!b) return; const k = b.dataset.pstart; startDrill({part:k, ...popt(k)}, 'Part drill: ' + PARTS[k].t); });
+
 /* ---------- misses view ---------- */
 function missBadge() { const n = Object.keys(misses).length, b = $('#miss-n'); b.hidden = !n; b.textContent = n; }
 function topMisses() { return Object.entries(misses).sort((a, b) => b[1].n - a[1].n || b[1].last - a[1].last); }
@@ -935,7 +1013,7 @@ const narrow = () => matchMedia('(max-width:760px)').matches;
 $('#tog').onclick = () => { if (narrow()) { app.classList.toggle('open'); $('#tog').setAttribute('aria-expanded', app.classList.contains('open')); return; } setCol(!prefs.col); savePrefs(); };
 $('#nav').addEventListener('click', () => app.classList.remove('open'));
 setCol(prefs.col);
-const VIEWS = ['practice','lessons','drills','missed','reference','prefs'];
+const VIEWS = ['practice','lessons','parts','drills','missed','reference','prefs'];
 function go(v) { if (location.hash.slice(1) !== v) history.replaceState(null, '', '#' + v); route(); }
 function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'practice';
@@ -945,6 +1023,7 @@ function route() {
   if (v === 'lessons') renderLessons();
   if (v === 'missed') renderMisses();
   if (v === 'drills') { renderBuilder(); renderSaved(); }
+  if (v === 'parts') renderParts();
   if (v === 'reference') search();
   if (v === 'prefs') renderColors();
 }
