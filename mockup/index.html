@@ -100,7 +100,7 @@ textarea{width:100%;min-height:220px;background:var(--bg);border:1px solid var(-
 .parts span{font-size:13px;padding:3px 9px;border-radius:20px;background:color-mix(in srgb,var(--c) 16%,transparent);color:color-mix(in srgb,var(--c) 55%,#fff)}
 .c-starter{--c:var(--c-starter)}.c-pronoun{--c:var(--c-pronoun)}.c-aux{--c:var(--c-aux)}.c-not{--c:var(--c-not)}.c-structure{--c:var(--c-structure)}.c-verb{--c:var(--c-verb)}.c-none{--c:var(--c-none)}
 .kb{--g:clamp(3px,1.3cqw,6px);--k:min(58px,calc((100cqw - 11 * var(--g) - 20px)/11.5));display:grid;grid-template-columns:repeat(5,var(--k)) calc(var(--k)*.5) repeat(6,var(--k));grid-template-rows:var(--k) var(--k) calc(var(--k)*.28) var(--k);gap:var(--g);isolation:isolate;width:max-content;margin:0 auto;padding:14px 10px}
-.kb.sm{--k:24px;--g:3px;padding:6px 0;margin:0}
+.kb.sm{--k:min(24px,calc((100cqw - 34px)/11.5));--g:3px;padding:6px 0;margin:0}
 .kb.r{grid-template-columns:repeat(5,var(--k));grid-template-rows:var(--k) var(--k);margin:0 auto}
 .kb.hid{opacity:.35;filter:saturate(.2)}
 .k{display:flex;align-items:center;justify-content:center;border-radius:calc(var(--k)*.24);font-weight:600;font-size:max(10px,calc(var(--k)*.36));background:color-mix(in srgb,var(--c) 12%,#1b1e25);color:color-mix(in srgb,var(--c) 45%,#7c8391);border:1px solid color-mix(in srgb,var(--c) 22%,transparent);z-index:1;user-select:none;line-height:1}
@@ -117,7 +117,7 @@ textarea{width:100%;min-height:220px;background:var(--bg);border:1px solid var(-
 .chip code{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--mu)}
 /* lessons */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
-.les{display:flex;flex-direction:column;gap:10px}
+.les{container-type:inline-size;display:flex;flex-direction:column;gap:10px}
 .les .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .les .no{font-size:13px;color:var(--mu)}
 .les .st{font-size:13px;color:var(--ac);font-weight:600}
@@ -126,6 +126,8 @@ textarea{width:100%;min-height:220px;background:var(--bg);border:1px solid var(-
 .les .ex .w{padding:0 5px}
 .les .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .les .foot code{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--mu)}
+.unit h2{font-size:24px;margin:0 0 6px}.unit>p{margin-bottom:16px;max-width:70ch}
+.notes summary{cursor:pointer;font-weight:600;min-height:28px}.notes ul{margin:10px 0 0;padding-left:20px;color:var(--mu)}.notes li{margin:4px 0}
 .plan{display:flex;gap:4px;margin-top:4px}
 .plan i{flex:1;height:6px;border-radius:6px;background:var(--pn2)}
 .plan i.on{background:var(--ac)}
@@ -218,6 +220,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:44px}
     </div>
   </header>
 
+  <details class="card notes" id="notes" open hidden><summary id="notes-t">About this lesson</summary><ul id="notes-l"></ul></details>
   <div class="card">
     <div class="tw" id="tw"></div>
     <div id="edit" hidden>
@@ -260,7 +263,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:44px}
 <!-- LESSONS -->
 <section class="view" id="v-lessons" hidden aria-labelledby="l-title">
   <header class="vh"><div><p class="crumb">Guided plan</p><h1 id="l-title">Lessons</h1></div><p class="mu" id="l-prog" style="max-width:420px"></p></header>
-  <div class="grid" id="les-grid"></div>
+  <div id="les-grid" style="display:flex;flex-direction:column;gap:36px"></div>
 </section>
 
 <!-- DRILLS -->
@@ -421,13 +424,17 @@ const PRONOUNS = [['EU','I'],['U','you'],['E','he'],['*E','she'],['*EU','we'],['
 const FULL_ST = [['SWR','I'],['KPWR','you'],['KWHR','he'],['SKWHR','she'],['SKPWR','it'],['TWR','we'],['TWH','they'],['STKH','this'],['STWH','that'],['STHR','there (one)'],['STPHR','there (many)'],['STKPWHR','no subject (one)'],['STWR','no subject (many)']];
 const AUX = [['','do / none'],['A','can'],['O','shall'],['AO','will']];
 const STRUCTS = [['','plain'],['U','question'],['F','have'],['E','be + ing'],['EF','have been'],['EU','still'],['EUF','never'],['UF','just']];
-const VERBS = [["RB","ask",""],["B","be","a"],["RPBG","become","a"],["BL","believe","that"],["RBLG","call",""],["BGS","can",""],["RZ","care",""],["PBGZ","change",""],["BG","come","to"],["RBGZ","consider",""],["RP","do","it"],["PGS","expect","that"],["LT","feel","like"],["PBLG","find","that"],["RG","forget","to"],["GS","get","to"],["GZ","give",""],["G","go","to"],["T","have","to"],["PZ","happen",""],["PG","hear","that"],["RPS","hope","to"],["PLG","imagine","that"],["PBLGSZ","just",""],["PBGS","keep",""],["PB","know","that"],["RPBS","learn","to"],["LGZ","leave",""],["LS","let",""],["BLG","like","to"],["LZ","live",""],["L","look",""],["LG","love","to"],["RPBL","make","a"],["PL","may","be"],["PBL","mean","to"],["PLZ","move",""],["PBLGS","must","be"],["RPG","need","to"],["PS","put","it"],["RS","read",""],["RLS","realize","that"],["RLG","really",""],["RL","recall",""],["RPL","remember","that"],["RPLS","remain",""],["R","run",""],["BS","say","that"],["S","see",""],["PLS","seem","to"],["BLS","set",""],["RBL","shall",""],["RBZ","show",""],["RBT","take",""],["RLT","tell",""],["PBG","think","that"],["RT","try","to"],["RPB","understand","the"],["Z","use",""],["P","want","to"],["RBGS","will",""],["RBS","wish","to"],["RBG","work","on"]];
+const VERBS = [["RB","ask",""],["B","be","a"],["RPBG","become","a"],["BL","believe","that"],["RBLG","call",""],["BGS","can",""],["RZ","care",""],["PBGZ","change",""],["BG","come","to"],["RBGZ","consider",""],["RP","do","it"],["PGS","expect","that"],["LT","feel","like"],["PBLG","find","that"],["RG","forget","to"],["GS","get","to"],["GZ","give",""],["G","go","to"],["T","have","to"],["PZ","happen",""],["PG","hear","that"],["RPS","hope","to"],["PLG","imagine","that"],["PBLGSZ","just",""],["PBGS","keep",""],["PB","know","that"],["RPBS","learn","to"],["LGZ","leave",""],["LS","let",""],["BLG","like","to"],["LZ","live",""],["L","look",""],["LG","love","to"],["RPBL","make","a"],["PL","may","be"],["PBL","mean","to"],["PLZ","move",""],["PBLGS","must","be"],["RPG","need","to"],["PS","put","it"],["RS","read",""],["RLS","realize","that"],["RLG","really",""],["RL","recall",""],["RPL","remember","that"],["RPLS","remain",""],["R","run",""],["BS","say","that"],["S","see",""],["PLS","seem","to"],["BLS","set",""],["RBL","shall",""],["RBZ","show",""],["RBT","take",""],["RLT","tell",""],["PBG","think","that"],["RT","try","to"],["RPB","understand","the"],["Z","use",""],["P","want","to"],["RBGS","will",""],["RBS","wish","to"],["RBG","work","on"],["TZ","used to",""]];
 const ALLV = VERBS.map(v => v[0]);
 const RORD = 'RPBLGTSDZ';
 const sortR = s => [...new Set(s)].sort((a, b) => RORD.indexOf(a) - RORD.indexOf(b)).join('');
+const VMAP = Object.fromEntries(VERBS.map(v => [v[0], v]));
+const AUXV = ['BGS','PL','PBLGS','RBL','RBGS'], SPECIAL = ['RLG','PBLGSZ','TZ'], NOPAST = new Set(['PBLGS','PBLGSZ','TZ']);
+const LONE = new Set([...AUXV, ...SPECIAL]);
 function endKey(base, suf, past) {
-  let k = suf && JP.T.ENDERS[sortR(base + 'T')] ? sortR(base + 'T') : base;
-  if (past) { for (const x of ['D','Z','DZ']) { const c = sortR(k + x); if (JP.T.ENDERS[c]) return c; } }
+  const v = VMAP[base], ok = k => JP.T.ENDERS[k];
+  let k = suf && v && v[2] && ok(sortR(base + 'T')) ? sortR(base + 'T') : base;
+  if (past && !NOPAST.has(base)) { for (const x of ['D','Z','DZ']) { const c = sortR(k + x); if (ok(c)) return c; } }
   return k;
 }
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -435,14 +442,15 @@ function genPhrase(c) {
   for (let t = 0; t < 60; t++) {
     const useSimple = c.simple && (!c.full || Math.random() < .5);
     if (!useSimple && !c.full) return null;
-    const e = endKey(pick(c.verbs.length ? c.verbs : ['P']), c.suffix && Math.random() < .5, c.past && Math.random() < .5);
+    const vb = pick(c.verbs.length ? c.verbs : ['P']), lone = LONE.has(vb);
+    const e = endKey(vb, c.suffix && Math.random() < .5, c.past && Math.random() < .5);
     let r;
     if (useSimple) {
       const s = pick(c.sst.length ? c.sst : ['STPA']), p = pick(c.pro.length ? c.pro : ['U']);
-      r = JP.lookup(s.replace(/[AO]+$/, ''), s.match(/[AO]*$/)[0], p.includes('*') ? '*' : '', p.replace('*', ''), c.have && Math.random() < .55 ? 'F' : '', e);
+      r = JP.lookup(s.replace(/[AO]+$/, ''), s.match(/[AO]*$/)[0], p.includes('*') ? '*' : '', p.replace('*', ''), !lone && c.have && Math.random() < .55 ? 'F' : '', e);
     } else {
-      const s = pick(c.fst.length ? c.fst : ['SWR']), a = pick(c.aux.length ? c.aux : ['']), st = pick(c.str.length ? c.str : ['']);
-      const neg = c.neg && Math.random() < .45 ? '*' : '';
+      const s = pick(c.fst.length ? c.fst : ['SWR']), a = lone ? '' : pick(c.aux.length ? c.aux : ['']), st = lone ? '' : pick(c.str.length ? c.str : ['']);
+      const neg = !lone && c.neg && Math.random() < (c.negP || .45) ? '*' : '';
       r = JP.lookup(s, a, neg, st.replace('F', ''), st.includes('F') ? 'F' : '', e);
     }
     if (r) return r;
@@ -458,24 +466,82 @@ function genDrill(c) {
 }
 
 /* ---------- lessons ---------- */
-const V1 = ['P','PB','PBG','S'], V2 = ['P','PB','PBG','S','G','BLG','RPG','BG','RT','L','T','RPBL'];
+const VA = ['P','PB','PBG','S','G','BLG','RPG','BG'], VB = ['RP','T','RPBL','RT','BS','L','LT','PBLG','GS','RBT','RLT','PG'];
+const REG = ALLV.filter(v => !LONE.has(v)), VC = REG.filter(v => !VA.includes(v) && !VB.includes(v)), V1 = ['P','PB','PBG','S'];
+const SUFV = REG.filter(v => VMAP[v][2]), THEREV = ['B','BG','G','T','PZ','LZ','PL','PBLGS','RPG','RLG','PLS','TZ','PBLGSZ'];
 const ALLSST = SIMPLE_ST.map(x => x[0]), ALLPRO = PRONOUNS.map(x => x[0]), BASICFST = ['SWR','KPWR','KWHR','SKWHR','SKPWR','TWR','TWH'];
-const base = {simple:false, full:false, sst:[], pro:[], have:false, fst:[], aux:[''], neg:false, str:[''], verbs:V2, suffix:false, past:false, count:16};
-const LESSONS = [
-  {id:'l1', t:'Starters meet pronouns', d:'Your left hand picks the starter word and your thumbs pick the pronoun, all in one stroke.', ex:'STPAUP', c:{simple:true, sst:['STHA','STPA','SWH','SWHA'], pro:['EU','U'], verbs:V1, count:14}},
-  {id:'l2', t:'Every simple starter', d:'All ten starters and all seven pronouns. The asterisk turns he into she and you into they.', ex:'SWHO*EPB', c:{simple:true, sst:ALLSST, pro:ALLPRO}},
-  {id:'l3', t:'Add have with F', d:'Press F to slip have in, and the verb switches to its past participle.', ex:'STPAEUFS', c:{simple:true, sst:ALLSST, pro:ALLPRO, have:true}},
-  {id:'l4', t:'To, that and a', d:'Add T on the right to tack on the word that usually follows the verb.', ex:'SWHUPT', c:{simple:true, sst:ALLSST, pro:ALLPRO, suffix:true, verbs:['P','PB','PBG','RPG','BLG','RT','G','T','RPBL','BL','BG']}},
-  {id:'l5', t:'Past tense with D', d:'Add D (or Z) on the right and the whole phrase moves into the past.', ex:'STHAEPBD', c:{simple:true, sst:ALLSST, pro:ALLPRO, past:true, have:true}},
-  {id:'l6', t:'Full-mode starters', d:'The full system puts the subject on the left hand: I, you, he, she, it, we and they.', ex:'KWHR-PB', c:{full:true, fst:BASICFST}},
-  {id:'l7', t:'Can, shall and will', d:'A, O and AO add an aux verb. With D they become could, should and would.', ex:'TWRAOG', c:{full:true, fst:BASICFST, aux:['A','O','AO'], past:true}},
-  {id:'l8', t:'Saying not', d:'The asterisk makes the aux negative: don\'t, can\'t, shouldn\'t, won\'t.', ex:'SWR*P', c:{full:true, fst:BASICFST, aux:['','A','O','AO'], neg:true}},
-  {id:'l9', t:'Have and be', d:'F adds have, E adds be with an -ing verb, and EF gives have been.', ex:'SKWHREFG', c:{full:true, fst:BASICFST, aux:['','A','AO'], str:['F','E','EF'], past:true}},
-  {id:'l10', t:'Still, never, just, even', d:'EU is still, EUF is never, UF is just. Add the asterisk to EUF for even.', ex:'SWREUP', c:{full:true, fst:BASICFST, str:['EU','EUF','UF'], neg:true}},
-  {id:'l11', t:'Asking questions', d:'U flips the order to make a question: do you, can they, will she.', ex:'KPWRUPB', c:{full:true, fst:BASICFST, aux:['','A','O','AO'], str:['U'], neg:true}},
-  {id:'l12', t:'There, this and that', d:'STHR is there is, STPHR is there are, and this and that join as subjects.', ex:'STHR-B', c:{full:true, fst:['STHR','STPHR','STKH','STWH'], aux:['','A','AO'], verbs:['B','BG','G','T','PL','PZ','LZ','PLS','RPG','PBLGS','Z']}},
-  {id:'l13', t:'Mixed review', d:'Everything so far, simple and full, mixed together.', ex:'STPAUFPT', c:{simple:true, full:true, sst:ALLSST, pro:ALLPRO, have:true, fst:BASICFST.concat(['STHR','STKH','STWH']), aux:['','A','O','AO'], neg:true, str:STRUCTS.map(s => s[0]), suffix:true, past:true, count:24}}
-].map(l => ({...l, c:{...base, ...l.c}}));
+const base = {simple:false, full:false, sst:[], pro:[], have:false, fst:[], aux:[''], neg:false, str:[''], verbs:VA, suffix:false, past:false, count:16};
+const SIMPLEALL = {simple:true, sst:ALLSST, pro:ALLPRO};
+const UNITS = [
+  {t:'Simple phrasing', d:'The beginner sheet. Your left hand writes a starter word, your thumbs and the asterisk write a pronoun, and your right hand writes the verb.', ls:[
+    {t:'Your first phrases', d:'Four starters, two pronouns and four verbs, all in one stroke.', ex:'STPAUP', c:{simple:true, sst:['STHA','STPA','SWH','SWHA'], pro:['EU','U'], verbs:V1, count:14},
+      n:['The starter is S plus a shape on your left hand, sometimes with A or O: STHA that, STPA if, SWH when, SWHA what.', 'EU is I and U is you.', 'The verb goes on your right hand: -P want, -PB know, -PBG think, -S see.']},
+    {t:'The asterisk pronouns', d:'The asterisk switches each pronoun to its partner.', ex:'SWH*UPB', c:{simple:true, sst:['STHA','STPA','SWH','SWHA'], pro:ALLPRO, verbs:V1},
+      n:['E is he and *E is she. U is you and *U is they. EU is I and *EU is we.', 'The asterisk on its own is it.']},
+    {t:'All ten starters', d:'Add where, who, why, but, for and and.', ex:'SWHO*EPB', c:{...SIMPLEALL, verbs:V1},
+      n:['SWHR where, SWHO who, SWHAO why, SPWHR but, STPR for, SKP and.', 'Three strokes are left out on purpose so they don\'t clash with other words: SKPUR, SKPUL and SKPEUT. Write and you\'re, and you\'ll and and it in two strokes.']},
+    {t:'Have with F', d:'Press F to slip have in. The verb switches to its past participle.', ex:'STPAEUFS', c:{...SIMPLEALL, have:true, verbs:V1},
+      n:['F adds have or has: if I have seen, when he has known.', 'F sits under your right index finger, next to the verb keys.']}
+  ]},
+  {t:'Verb endings', d:'Your right hand writes the verb. Everything here works the same way in simple and full phrasing.', ls:[
+    {t:'Everyday verbs', d:'The twenty verbs you will use most.', ex:'SWHAUPBG', c:{...SIMPLEALL, verbs:VA.concat(VB), count:20},
+      n:['Learn these as shapes: -P want, -PB know, -PBG think, -G go, -BLG like, -RPG need, -BG come, -RP do, -T have, -RPBL make.', 'Use the Stroke lookup verb chart while you learn them.']},
+    {t:'The rest of the verbs', d:'The remaining verbs, from ask to wish.', ex:'STPAURPBS', c:{...SIMPLEALL, verbs:VC, count:20},
+      n:['Many share a family look: -RPB understand, -RPBS learn, -RPBG become.', 'Verbs that end in Z (-GZ give, -LGZ leave, -PLZ move) use Z so they don\'t clash with similar shapes.']},
+    {t:'The extra word: T', d:'Add T on the right for the word that usually follows the verb.', ex:'SWHUPT', c:{...SIMPLEALL, suffix:true, verbs:SUFV, count:20},
+      n:['want to, know that, make a, put it, work on, feel like, understand the.', 'Only verbs with an extra word in the verb chart take T. On the others T makes a different verb, like -L look into -LT feel.']},
+    {t:'Past tense: D', d:'Add D (or Z) on the right and the whole phrase moves into the past.', ex:'STHAEPBD', c:{...SIMPLEALL, past:true, have:true, verbs:REG, count:20},
+      n:['Add D for the past: STHAEPBD that he knew.', 'Verbs that end in S use Z instead: -GS get, -GSZ got. Some take both: -Z use, -DZ used.', 'With F, D makes had: if I had known.']},
+    {t:'Simple review', d:'Every simple starter, pronoun and verb, with have, T and D mixed in.', ex:'SWHO*UFPBTD', c:{...SIMPLEALL, have:true, suffix:true, past:true, verbs:REG, count:24},
+      n:['Aim for one stroke per phrase. The trainer counts a phrase as one stroke when all its words arrive at once.']}
+  ]},
+  {t:'Full phrasing: subjects', d:'The full sheet. Now your left hand writes the subject, which frees your thumbs for aux verbs and structure.', ls:[
+    {t:'Full-mode subjects', d:'I, you, he, she, it, we and they on your left hand.', ex:'KWHR-PB', c:{full:true, fst:BASICFST, verbs:VA},
+      n:['SWR I, KPWR you, KWHR he, SKWHR she, SKPWR it, TWR we, TWH they.', 'The verb agrees by itself: he knows, they know.', 'With no vowel or asterisk, put a hyphen before the right-hand keys: KWHR-PB.']},
+    {t:'No subject', d:'Two blank starters let a phrase begin with the verb.', ex:'STKPWHR-P', c:{full:true, fst:['STKPWHR','STWR'], verbs:VA.concat(VB), past:true},
+      n:['STKPWHR is a blank subject with singular verbs (wants). STWR is a blank subject with plural verbs (want).', 'Use them after a noun you wrote separately: the dog, then STKPWHR-PT wants to.']},
+    {t:'This, that and there', d:'Four more subjects, and the verbs that go with there.', ex:'STHR-B', c:{full:true, fst:['STKH','STWH','STHR','STPHR'], verbs:THEREV, suffix:true, past:true},
+      n:['STKH this, STWH that, STHR there is, STPHR there are.', 'There only works with some verbs: be, come, go, have to, happen, live, may, must, need to, really, seem to, used to and just.']}
+  ]},
+  {t:'Aux verbs and not', d:'Your left thumb adds can, shall or will, and the asterisk makes the phrase negative.', ls:[
+    {t:'Can, shall and will', d:'A, O and AO add an aux verb. With D they become could, should and would.', ex:'TWRAOG', c:{full:true, fst:BASICFST, aux:['A','O','AO'], past:true},
+      n:['A can, O shall, AO will.', 'Add D for could, should and would: TWRAOGD we would go.']},
+    {t:'Not with the asterisk', d:'The asterisk turns the aux negative.', ex:'SWR*P', c:{full:true, fst:BASICFST, aux:['','A','O','AO'], neg:true, negP:.75, past:true},
+      n:['The asterisk alone gives don\'t, doesn\'t or didn\'t.', 'With A, O or AO: can\'t, shall not, won\'t. With D: couldn\'t, shouldn\'t, wouldn\'t.']}
+  ]},
+  {t:'Structures', d:'E, U and F shape the verb phrase. They combine with any subject and aux.', ls:[
+    {t:'Be + ing: E', d:'E adds a form of be and turns the verb into its -ing form.', ex:'SWREG', c:{full:true, fst:BASICFST, aux:['','A','AO'], str:['E'], past:true},
+      n:['I am going, he was going, we will be going.']},
+    {t:'Have: F', d:'F adds have or had, and the verb becomes its past participle.', ex:'SWRFPB', c:{full:true, fst:BASICFST, aux:['','A','O','AO'], str:['F'], past:true},
+      n:['I have known, she had seen, it will have gone.']},
+    {t:'Have been: EF', d:'Both together give have been with an -ing verb.', ex:'SKWHREFG', c:{full:true, fst:BASICFST, aux:['','A','AO'], str:['EF'], past:true},
+      n:['she has been going, they had been looking, we will have been working.']},
+    {t:'Not with structures', d:'The asterisk works on be and have too.', ex:'SWR*FPB', c:{full:true, fst:BASICFST, str:['E','F','EF'], neg:true, negP:.75, past:true},
+      n:['*E am not, isn\'t or aren\'t. *F haven\'t or hasn\'t. *EF haven\'t been.']},
+    {t:'Still, never, just', d:'Three more thumb shapes add an adverb.', ex:'SWREUP', c:{full:true, fst:BASICFST, aux:['','A','AO'], str:['EU','EUF','UF']},
+      n:['EU still, EUF never, UF just: I still want, I never want, I just want.']},
+    {t:'Even, and the not forms', d:'The asterisk with still, never and just.', ex:'SWR*EUFP', c:{full:true, fst:BASICFST, str:['EU','EUF','UF'], neg:true, negP:.75},
+      n:['*EU I still don\'t, *UF I just don\'t, *EUF I don\'t even.']},
+    {t:'Questions: U', d:'U moves the aux in front of the subject to make a question.', ex:'KPWRUPB', c:{full:true, fst:BASICFST, aux:['','A','O','AO'], str:['U'], neg:true},
+      n:['do you know, can they go, will she see.', '*U makes it negative: don\'t you know.']},
+    {t:'To and not to', d:'Not on the cheat sheets. With a blank subject, U writes to.', ex:'STWRUPB', c:{full:true, fst:['STWR','STKPWHR'], str:['U'], neg:true, suffix:true, verbs:REG},
+      n:['STWRUPB to know, STWR*UPB not to know, STWRUPBT to know that.', 'STKPWHR works the same way: STKPWHRUPB to know.', 'With any other subject, U makes a question instead.']}
+  ]},
+  {t:'Special right-hand words', d:'A few right-hand shapes are words of their own rather than verbs. They follow the subject directly.', ls:[
+    {t:'Aux verbs on the right', d:'can, may, must, shall and will without the thumbs.', ex:'SWR-PLT', c:{full:true, fst:BASICFST, verbs:AUXV, suffix:true, past:true},
+      n:['-BGS can, -PL may, -PBLGS must, -RBL shall, -RBGS will.', 'Add T for be: -PLT may be, -PBLGTS must be. Add D or Z for the past: could, might, should, would. Must has no past.', 'These don\'t combine with thumb structures.']},
+    {t:'Really, just, used to', d:'Three handy words that sit right after the subject.', ex:'SWR-TZ', c:{full:true, fst:BASICFST.concat(['STHR','STKH','STWH']), verbs:SPECIAL},
+      n:['-RLG really, -PBLGSZ just, -TZ used to: I really, he just, we used to.']}
+  ]},
+  {t:'Putting it together', d:'Mixed practice across the whole system. After this, paste your own writing into Practice.', ls:[
+    {t:'Full review', d:'Every subject, aux, structure and ending.', ex:'TWHAO*EFG', c:{full:true, fst:FULL_ST.map(x => x[0]), aux:['','A','O','AO'], str:STRUCTS.map(x => x[0]), neg:true, suffix:true, past:true, verbs:REG, count:24},
+      n:['Read the whole phrase before you stroke it, then build it left to right: subject, aux, not, structure, verb.']},
+    {t:'Everything mixed', d:'Simple and full phrasing side by side.', ex:'STPAUFPBT', c:{simple:true, full:true, sst:ALLSST, pro:ALLPRO, have:true, fst:FULL_ST.map(x => x[0]), aux:['','A','O','AO'], neg:true, str:STRUCTS.map(x => x[0]), suffix:true, past:true, verbs:ALLV, count:30},
+      n:['Many phrases have both a simple and a full stroke. Pick which one the trainer shows in Settings.', 'Next, paste a paragraph of your own into Practice and write along.']}
+  ]}
+];
+const LESSONS = [];
+UNITS.forEach((u, ui) => u.ls.forEach(l => LESSONS.push(Object.assign(l, {id:'L' + (LESSONS.length + 1), unit:ui, c:{...base, ...l.c}}))));
 
 /* ---------- keyboard ---------- */
 const KEYS = [['S','S',1,1,2],['T','T',1,2],['P','P',1,3],['H','H',1,4],['*L','*',1,5,2],['K','K',2,2],['W','W',2,3],['R','R',2,4],
@@ -611,6 +677,9 @@ function renderText() {
   const np = S.segs.filter(s => s.en).length;
   $('#p-kind').textContent = S.kind === 'drill' ? (lessonId ? 'Lesson' : 'Drill') : 'Your text';
   $('#p-title').textContent = S.title;
+  const L = lessonId && LESSONS.find(l => l.id === lessonId);
+  $('#notes').hidden = !L;
+  if (L) { $('#notes-t').textContent = 'About this lesson: ' + L.d; $('#notes-l').innerHTML = L.n.map(x => `<li>${esc(x)}</li>`).join(''); }
 }
 tw.addEventListener('click', e => { const p = e.target.closest('.ph'); if (!p) return; const si = +p.dataset.s; inspect = inspect === si ? null : si; update(); });
 
@@ -742,13 +811,14 @@ $('#b-apply').onclick = () => { userText = $('#ta').value.trim() || SAMPLE; stor
 function renderLessons() {
   const doneN = LESSONS.filter(l => progress[l.id] && progress[l.id].done).length;
   $('#l-prog').innerHTML = `${doneN} of ${LESSONS.length} lessons passed. A lesson counts as passed at 90% accuracy.<span class="plan">${LESSONS.map(l => `<i class="${progress[l.id] && progress[l.id].done ? 'on' : ''}"></i>`).join('')}</span>`;
-  $('#les-grid').innerHTML = LESSONS.map((l, i) => {
+  $('#les-grid').innerHTML = UNITS.map((u, ui) => `<section class="unit"><h2>Unit ${ui + 1}. ${esc(u.t)}</h2><p class="mu">${esc(u.d)}</p><div class="grid">` + LESSONS.map((l, i) => {
+    if (l.unit !== ui) return '';
     const en = entry(l.ex), p = progress[l.id];
     return `<article class="card les"><div class="top"><span class="no">Lesson ${i + 1}</span>${p ? `<span class="st">${p.done ? 'Passed' : 'Tried'} · best ${p.best}%</span>` : ''}</div>
       <h3 style="font-size:19px;margin:0">${esc(l.t)}</h3><p>${esc(l.d)}</p>
       ${en ? kb(en, {sm:true}) + `<div class="ex">${wordsHTML(en)}</div>` : ''}
       <div class="foot">${en ? `<code>${esc(en.stroke)}</code>` : '<span></span>'}<button class="b pri" data-l="${i}">${p ? 'Practice again' : 'Start'}</button></div></article>`;
-  }).join('');
+  }).join('') + '</div></section>').join('');
 }
 $('#les-grid').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) startLesson(LESSONS[+b.dataset.l]); });
 
